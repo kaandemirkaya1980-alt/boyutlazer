@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" type="image/png" href="gorseller/simge/favicon-64.png">
+<link rel="apple-touch-icon" href="gorseller/simge/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boyut Lazer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<title>Boyut Lazer Atölyesi | Kâhta Lazer Kesim ve Kişiye Özel Ürünler</title>
+<meta name="claude:search" content="Boyut Lazer Atölyesi tanıtım sitesi: lazer kesim ürünleri bölüm bölüm fotoğraf ızgarası ve fiyatlarla gösterilir, ziyaretçi WhatsApp üzerinden sipariş verir. Koyu zemin, sarı vurgu, logolu arka plan ve değişen ürün vitrini. Katalog ve plakalık / İBAN standı tasarım aracı içeren küçük işletme sitesi.">
+<meta name="description" content="Kâhta'da lazer kesim, kişiye özel plakalık, RGB ışıklı tabela ve hediyelik ürünler. Sipariş için WhatsApp'tan yazın.">
+<style>
+  :root{--bg:#0b0c10;--card:#14161c;--line:#2a2d36;--acc:#ffc428;--txt:#f3f3f1;--mut:#a3a6ae}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,12,16,.35),rgba(11,12,16,.55)),url("gorseller/arkaplan-2.jpg") center/cover no-repeat}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,12,16,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:900;letter-spacing:.08em;color:var(--acc);font-size:1.15rem}
+  nav a{margin-left:20px;color:var(--mut);font-size:.95rem}
+  nav a:hover{color:var(--acc)}
+  nav{display:flex;align-items:center}
+  .tasKap{position:relative}
+  .tasBtn{font:inherit;font-size:.82rem;font-weight:800;letter-spacing:.06em;color:#fff;background:rgba(255,196,40,.08);border:2px solid var(--acc);border-radius:10px;padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .2s}
+  .tasBtn:hover,.tasBtn[aria-expanded="true"]{background:rgba(255,196,40,.2)}
+  .tasMenu{position:absolute;right:0;top:calc(100% + 10px);width:310px;background:#14161c;border:1px solid rgba(255,196,40,.35);border-radius:16px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:30;animation:tasAc .2s ease}
+  @keyframes tasAc{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .tasMenu a{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:12px;color:var(--txt);white-space:normal}
+  .tasMenu a+a{margin-top:4px}
+  .tasMenu a:hover,.tasMenu a:focus-visible{background:rgba(255,196,40,.1);color:var(--txt)}
+  .tasE{font-size:1.5rem;width:44px;height:44px;flex:none;display:grid;place-items:center;background:#0e1015;border:1px solid var(--line);border-radius:12px}
+  .tasMenu b{display:block;font-size:.95rem;color:#fff}
+  .tasMenu small{display:block;font-size:.78rem;color:var(--mut);margin-top:2px}
+  .tasOk{margin-left:auto;color:var(--acc);font-size:1.4rem;font-weight:700}
+  .btn{display:inline-block;background:var(--acc);color:#111;font-weight:800;padding:14px 26px;border-radius:12px;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.alt{background:transparent;color:var(--txt);border:1px solid var(--line)}
+  .hero{padding:80px 0 60px;text-align:center}
+  .hero h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1.1;font-weight:900}
+  .hero h1 span{color:var(--acc)}
+  .hero p{color:var(--mut);max-width:560px;margin:18px auto 30px;font-size:1.1rem}
+  .hero .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  section{padding:56px 0}
+  h2{font-size:1.7rem;margin-bottom:8px}
+  .sub{color:var(--mut);margin-bottom:28px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h3{color:var(--acc);margin-bottom:6px;font-size:1.05rem}
+  .card p{color:var(--mut);font-size:.95rem}
+  .gal{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .gal figure{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .gal img{width:100%;display:block}
+  .gal figcaption{padding:14px 18px;font-weight:700}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .steps li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 60px;position:relative}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--acc);color:#111;font-weight:900;display:grid;place-items:center}
+  .contact{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:44px 20px}
+  .contact p{color:var(--mut);margin:8px 0 24px}
+  footer{padding:30px 0;text-align:center;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);margin-top:56px}
+  .wa{position:fixed;right:18px;bottom:18px;background:#25d366;color:#fff;font-weight:800;padding:14px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:20}
+  .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+  .card,.gal figure{transition:transform .2s,border-color .2s}
+  .card:hover,.gal figure:hover{transform:translateY(-4px);border-color:var(--acc)}
+  .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .cats button{background:var(--card);border:1.5px solid var(--line);border-radius:14px;color:var(--txt);font:inherit;font-weight:700;font-size:.9rem;padding:14px 10px;min-height:84px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.25}
+  .cats button .e{font-size:1.5rem}
+  .cats button.sel{border-color:var(--acc);background:#211d0e;color:var(--acc)}
+  .catTitle{margin:28px 0 14px;font-size:1.25rem;scroll-margin-top:76px}
+  .prods{display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .panel .body{padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .panel p{color:var(--mut);font-size:.95rem}
+  .panel .act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;max-width:460px}
+  .panel .act a{flex:1;min-height:46px;border-radius:12px;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center}
+  .panel .act .t{background:var(--acc);color:#111}
+  .panel .act .w{background:#25d366;color:#fff}
+  .panel .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 12px 12px}
+  .panel .gal .ft{border:0;padding:0;background:#1b1d24;border-radius:10px;overflow:hidden;cursor:zoom-in;aspect-ratio:4/5}
+  .panel .gal .ft img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+  .panel .gal .ft:hover img{transform:scale(1.04)}
+  .panel .ph{aspect-ratio:16/9;margin:0 12px 12px;border-radius:10px;background:#1b1d24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut)}
+  @media(min-width:900px){.panel .gal{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+  .prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .prod .body{padding:16px 16px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .prod h4{font-size:1.05rem}
+  .prod p{color:var(--mut);font-size:.9rem;flex:1}
+  .prod .act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .prod .act a{flex:1;min-height:46px;border-radius:12px;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;padding:0 12px;text-align:center}
+  .prod .act .t{background:var(--acc);color:#111}
+  .prod .act .w{background:#25d366;color:#fff}
+  @media(max-width:560px){
+    .cats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px}
+    .cats button{flex:0 0 132px;scroll-snap-align:start}
+  }
+  [hidden]{display:none!important}
+  .prod .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:0 10px 10px}
+  .prod .gal.tek{grid-template-columns:1fr}
+  .prod .gal .ft{border:0;padding:0;background:#1b1d24;border-radius:10px;overflow:hidden;cursor:zoom-in;aspect-ratio:4/5}
+  .prod .gal .ft img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+  .prod .gal .ft:hover img{transform:scale(1.04)}
+  .prod .ph{aspect-ratio:4/5;margin:0 10px 10px;border-radius:10px;background:#1b1d24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:.85rem}
+  .prod .ph b{font-size:2.4rem;opacity:.5}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  .lb img{max-width:100%;max-height:100%;border-radius:10px}
+  .lb span{position:absolute;top:14px;right:16px;color:#fff;font-size:1rem;font-weight:800;background:rgba(255,255,255,.15);padding:8px 14px;border-radius:99px}
+  .fiyat{color:var(--acc);font-weight:900;font-size:1.15rem}
+  .fiyat.yok{color:var(--mut);font-weight:600;font-size:.9rem}
+  .not{background:#3a1d0b;color:#ffb37a;border:1px solid #6b3410;border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:700;align-self:flex-start}
+  .okIsaret{display:none;color:var(--acc);margin:-16px 0 14px}
+  .okIsaret svg{width:56px;height:22px;display:block;animation:okKay 1.4s ease-in-out infinite}
+  @keyframes okKay{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+  @media(max-width:560px){.okIsaret{display:block}}
+  #uygulama{padding:10px 0 0}
+  .kurKart{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(20,22,28,.85);border:1px solid rgba(255,196,40,.35);border-radius:18px;padding:16px}
+  .kurKart img{border-radius:14px;flex:none}
+  .kurKart div{flex:1 1 200px}
+  .kurKart h3{margin:0 0 2px;font-size:1.05rem;color:#fff}
+  .kurKart p{margin:0;color:var(--mut);font-size:.9rem}
+  #kurBtn{flex:1 1 100%;max-width:320px;font:inherit;font-weight:800;padding:13px 18px;border:0;border-radius:12px;background:var(--acc);color:#111;cursor:pointer}
+  @media(min-width:560px){#kurBtn{flex:0 0 auto}}
+  .heroimg{display:block;position:relative;border-radius:20px;border:1px solid var(--line);width:100%;aspect-ratio:4/5;max-height:70vh;overflow:hidden;background:#14161c;margin-top:28px}
+  .heroimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity 1s ease}
+  .heroimg img.on{opacity:1}
+  @media(min-width:900px){
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;text-align:left;padding:90px 20px}
+    .hero p{margin-left:0}
+    .hero .btns{justify-content:flex-start}
+    .heroimg{max-height:600px;margin-top:0}
+    .gal{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(3,1fr)}
+    .steps li{padding:60px 18px 18px;text-align:center}
+    .steps li::before{left:50%;top:18px;transform:translateX(-50%)}
+    section{padding:72px 0}
+    .wa{display:none}
+  }
+  @media(max-width:560px){
+    .logo{white-space:nowrap;font-size:1rem}
+    nav{white-space:nowrap}
+    nav a{margin-left:10px;font-size:.8rem}
+    nav>a{display:none}
+    .tasBtn{font-size:.78rem;padding:7px 12px}
+    .tasMenu{position:fixed;left:12px;right:12px;top:62px;width:auto}
+    .hero{padding:50px 20px 40px}
+    .btns .btn{width:100%}
+    section{padding:40px 0}
+    .wa{left:18px;right:18px;text-align:center}
+    body{padding-bottom:80px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="#" class="logo">BOYUT LAZER</a>
+  <nav><span class="tasKap"><button class="tasBtn" id="tasBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tasMenu">KENDİN TASARLA</button><div class="tasMenu" id="tasMenu" hidden><a href="tasarla.html"><span class="tasE">🚗</span><span><b>Plakalığını Kendin Tasarla</b><small>Model, yazı, font, renk, logo</small></span><span class="tasOk">›</span></a><a href="iban.html"><span class="tasE">🏦</span><span><b>İBANlığını Kendin Tasarla</b><small>Şekil, çerçeve, işletme adı, İBAN</small></span><span class="tasOk">›</span></a></div></span><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl Sipariş</a><a href="#iletisim" class="keep">İletişim</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+  <h1>Hayalindeki ürünü <span>lazerle</span> hayata geçirelim</h1>
+  <p>Kâhta'da kişiye özel plakalık, RGB ışıklı tabela, İBANlık, kapı süsü ve ahşap kutular. Tasarım bizden, sipariş tek mesaj uzağınızda.</p>
+  <div class="btns">
+    <a class="btn" href="tasarla.html">Kendi Plakalığını Tasarla</a>
+    <a class="btn" href="iban.html">Kendi İBAN Standını Tasarla</a>
+    <a class="btn alt" href="#urunler">Ürünleri Gör</a>
+  </div>
+  </div>
+  <div class="heroimg" id="heroShow" aria-label="Boyut Lazer ürünlerinden örnekler"><img class="on" src="gorseller/plakalik.png" alt="Boyut Lazer ürünü"><img alt="Boyut Lazer ürünü"></div>
+</div>
+
+<section id="urunler"><div class="wrap">
+  <h2>Ürünlerimiz</h2>
+  <p class="sub">Bir bölüme dokun, o bölümün ürünleri açılsın.</p>
+  <div class="okIsaret" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M62 12H6M16 3 5 12l11 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="cats" id="cats"></div>
+  <h3 class="catTitle" id="catTitle" hidden></h3>
+  <div class="prods" id="prods" hidden></div>
+</div></section>
+
+<section id="nasil"><div class="wrap">
+  <h2>Nasıl Sipariş Verilir?</h2>
+  <p class="sub">Üç adımda tamam</p>
+  <ol class="steps">
+    <li><strong>Bize yazın.</strong> WhatsApp veya Instagram DM'den ne istediğinizi anlatın.</li>
+    <li><strong>Tasarımı onaylayın.</strong> Size taslağı hazırlayıp gönderelim.</li>
+    <li><strong>Teslim alın.</strong> Üretim sonrası ürününüzü teslim alın.</li>
+  </ol>
+</div></section>
+
+<section id="uygulama" hidden><div class="wrap"><div class="kurKart">
+  <img src="gorseller/simge/simge-192.png" alt="" width="64" height="64">
+  <div><h3>Boyut Lazer'i telefonuna ekle</h3><p>Ana ekranına ekle, tasarım sayfalarına tek dokunuşla gir.</p></div>
+  <button id="kurBtn" type="button">📲 Ana Ekrana Ekle</button>
+</div></div></section>
+<section id="iletisim"><div class="wrap">
+  <div class="contact">
+    <h2>Sipariş ve Bilgi</h2>
+    <p>Boyut Lazer Atölyesi • Kâhta / Adıyaman<br><a href="tel:+905374316811" style="color:var(--acc);font-weight:700">0537 431 68 11</a> • @boyutlazer02</p>
+    <div class="btns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn wa-link" href="#">WhatsApp</a>
+      <a class="btn alt" id="ig" href="#">Instagram</a>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<div class="lb" id="lb" hidden><img alt="Büyük fotoğraf"><span>✕ Kapat</span></div>
+
+<footer>© Boyut Lazer Atölyesi • Kâhta</footer>
+<a class="wa wa-link" href="#">WhatsApp</a>
+
+<script>
+  // BURAYI DOLDUR: numara 90 ile başlayıp boşluksuz yazılır, örn. "905xxxxxxxxx"
+  const WHATSAPP_NO = "905374316811";
+  const INSTAGRAM_KULLANICI = "boyutlazer02";
+  const mesaj = encodeURIComponent("Merhaba, Boyut Lazer'den sipariş/bilgi almak istiyorum.");
+  document.querySelectorAll(".wa-link").forEach(a=>{
+    if(WHATSAPP_NO){a.href="https://wa.me/"+WHATSAPP_NO+"?text="+mesaj;a.target="_blank";a.rel="noopener"}
+    else{a.addEventListener("click",e=>{e.preventDefault();alert("WhatsApp numarası henüz eklenmedi.")})}
+  });
+  const ig=document.getElementById("ig");
+  if(INSTAGRAM_KULLANICI){ig.href="https://instagram.com/"+INSTAGRAM_KULLANICI;ig.target="_blank";ig.rel="noopener"}
+  else{ig.addEventListener("click",e=>{e.preventDefault();alert("Instagram adresi henüz eklenmedi.")})}
+
+  /* ===== ÜRÜN KATALOĞU (görsel eklemek için img alanına dosya yolunu yaz) ===== */
+  /* ===== ÜRÜN BÖLÜMLERİ: ad, açıklama, fiyat, fotoğraflar (img listesine dosya yolu ekle) ===== */
+  const BOLUMLER = [
+    {"ad": "RGB Aydınlatmalı Tabela", "e": "💡", "acik": "Kişiye özel, işletmelere özel ve oyuncular için RGB aydınlatmalı tabelalar. İsminize, logonuza ya da fikrinize göre tasarlanır.", "fiyat": "₺1.500 – ₺4.000", "img": ["gorseller/urunler/rgb-kisiye-1.jpg", "gorseller/urunler/rgb-kisiye-2.jpg", "gorseller/urunler/rgb-kisiye-3.jpg", "gorseller/urunler/rgb-kisiye-4.jpg", "gorseller/urunler/rgb-kisiye-5.jpg", "gorseller/urunler/rgb-kisiye-6.jpg", "gorseller/urunler/rgb-isletme-1.jpg", "gorseller/urunler/rgb-isletme-2.jpg", "gorseller/urunler/rgb-isletme-3.jpg", "gorseller/urunler/rgb-isletme-4.jpg", "gorseller/urunler/rgb-isletme-5.jpg", "gorseller/urunler/rgb-isletme-6.jpg", "gorseller/urunler/rgb-oyuncu-1.jpg", "gorseller/urunler/rgb-oyuncu-2.jpg", "gorseller/urunler/rgb-oyuncu-3.jpg"]},
+    {"ad": "Plakalık", "e": "🚗", "acik": "Kişiye özel plakalık. Modelini, yazını, rengini ve araç logonu seçebilirsin.", "fiyat": "₺600 – ₺1.500", "tasarla": "tasarla.html", "img": ["gorseller/urunler/plakalik-1.jpg", "gorseller/urunler/plakalik-2.jpg", "gorseller/urunler/plakalik-3.jpg", "gorseller/urunler/plakalik-4.jpg"]},
+    {"ad": "Plaka Kapama", "e": "🔲", "acik": "İsme veya takıma özel plaka kapama.", "fiyat": "₺800 – ₺1.000", "img": ["gorseller/urunler/plaka-kapama-1.jpg", "gorseller/urunler/plaka-kapama-2.jpg", "gorseller/urunler/plaka-kapama-3.jpg", "gorseller/urunler/plaka-kapama-4.jpg", "gorseller/urunler/plaka-kapama-5.jpg"]},
+    {"ad": "İBANlık", "e": "🏦", "acik": "İşletmenize özel İBAN standları: ahşap yarım daire, özel formlu tasarımlar ve çay ocağı, baklavacı, çiğ köfteci, kuruyemişçi gibi sektöre özel modeller. QR kod eklenebilir.", "fiyat": "İletişime geçin", "tasarla": "iban.html", "img": ["gorseller/urunler/iban-tasarla-1.jpg", "gorseller/urunler/iban-yarimdaire-1.jpg", "gorseller/urunler/iban-ozel-1.jpg"]},
+    {"ad": "İşletme Kapı Süsü", "e": "🏪", "acik": "İşletmenize özel, çift taraflı açık–kapalı kapı tabelası.", "fiyat": "₺600", "img": ["gorseller/urunler/isletme-kapi-1.jpg"]},
+    {"ad": "Ailenize Özel Kapı Süsü", "e": "🏠", "acik": "Aile isimlerinize özel \"Hoş geldiniz\" kapı süsü.", "fiyat": "₺600", "img": ["gorseller/urunler/aile-kapi-1.jpg"]},
+    {"ad": "Araç İçi Süs", "e": "✨", "acik": "Dikiz aynası için isimli, takımlı veya figürlü kişiye özel araç süsü.", "fiyat": "₺300 – ₺500", "img": ["gorseller/urunler/arac-susu-1.jpg", "gorseller/urunler/arac-susu-2.jpg", "gorseller/urunler/arac-susu-3.jpg", "gorseller/urunler/arac-susu-4.jpg", "gorseller/urunler/arac-susu-5.jpg", "gorseller/urunler/arac-susu-6.jpg", "gorseller/urunler/arac-susu-7.jpg"]},
+    {"ad": "Advent Calendar Kutu Harfler", "e": "🎄", "acik": "Yılbaşına geri sayım için ahşap kutu harf. 30 cm yükseklik, 7 renk seçeneği.", "fiyat": "₺1.000 / adet", "img": ["gorseller/urunler/advent-1.jpg"], "not": "Toplu alımlarda %30 indirim"},
+    {"ad": "Promosyon Ahşap Kutular", "e": "🎁", "acik": "Firmanıza özel tasarım promosyon ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/promosyon-kutu-1.jpg", "gorseller/urunler/promosyon-kutu-3.jpg"]},
+    {"ad": "Yöresel Ahşap Kutu", "e": "📦", "acik": "Kişiye ve işletmeye özel, kapaklı ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/yoresel-kutu-1.jpg", "gorseller/urunler/yoresel-kutu-2.jpg", "gorseller/urunler/yoresel-kutu-3.jpg"]}
+  ];
+
+  const kat=document.getElementById("cats"), prods=document.getElementById("prods"), baslik=document.getElementById("catTitle");
+  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  kat.innerHTML=BOLUMLER.map((b,i)=>`<button data-i="${i}"><span class="e">${b.e}</span>${esc(b.ad)}</button>`).join("");
+  function goster(i){
+    const b=BOLUMLER[i];
+    baslik.textContent=b.ad;
+    const wa="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent("Merhaba, "+b.ad+" hakkında bilgi almak istiyorum.");
+    const fiyat=b.fiyat?`<div class="fiyat">${esc(b.fiyat)}</div>`:`<div class="fiyat yok">Fiyat için yazın</div>`;
+    const not=b.not?`<div class="not">🔥 ${esc(b.not)}</div>`:"";
+    const gal=b.img&&b.img.length
+      ? `<div class="gal">${b.img.map((src,k)=>`<button class="ft" data-src="${esc(src)}" aria-label="${esc(b.ad)} fotoğraf ${k+1}"><img src="${esc(src)}" alt="${esc(b.ad)} ${k+1}" loading="lazy"></button>`).join("")}</div>`
+      : `<div class="ph"><b>📷</b>Görsel yakında</div>`;
+    prods.innerHTML=`<div class="panel"><div class="body">${fiyat}${not}<p>${esc(b.acik)}</p><div class="act">${b.tasarla?`<a class="t" href="${b.tasarla}">Kendin Tasarla</a>`:""}<a class="w" href="${wa}" target="_blank" rel="noopener">WhatsApp'tan Sor</a></div></div>${gal}</div>`;
+    prods.hidden=false; baslik.hidden=false;
+  }
+  kat.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    kat.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+    goster(+b.dataset.i);
+    kat.scrollTo({left:b.offsetLeft-kat.clientWidth/2+b.clientWidth/2,behavior:"smooth"});
+    baslik.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  // sağdaki görsel: sitedeki ürün fotoğrafları arasında kendiliğinden geçiş
+  (function(){
+    const kutu=document.getElementById("heroShow"); if(!kutu) return;
+    const liste=[]; const enUzun=Math.max(...BOLUMLER.map(b=>b.img.length));
+    for(let k=0;k<enUzun;k++) BOLUMLER.forEach(b=>{ if(b.img[k]) liste.push(b.img[k]); }); // bölümler sırayla karışık gelsin
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches || liste.length<2) return;
+    const [a,b]=kutu.querySelectorAll("img"); let gorunen=a, sira=0;
+    const sonraki=()=>{
+      const yeni = gorunen===a ? b : a, src=liste[sira++ % liste.length];
+      const on=new Image(); on.onload=()=>{ yeni.src=src; yeni.classList.add("on"); gorunen.classList.remove("on"); gorunen=yeni; }; on.src=src;
+    };
+    setInterval(()=>{ if(!document.hidden && getComputedStyle(kutu).display!=="none") sonraki(); }, 3500);
+  })();
+
+  // üst menü: KENDİN TASARLA açılır seçenekleri
+  (function(){
+    const btn=document.getElementById("tasBtn"), men=document.getElementById("tasMenu");
+    const ac=v=>{ men.hidden=!v; btn.setAttribute("aria-expanded",v); };
+    btn.addEventListener("click",e=>{ e.stopPropagation(); ac(men.hidden); });
+    document.addEventListener("click",e=>{ if(!men.hidden && !men.contains(e.target)) ac(false); });
+    document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !men.hidden){ ac(false); btn.focus(); } });
+  })();
+  const lb=document.getElementById("lb");
+  prods.addEventListener("click",e=>{const f=e.target.closest(".ft"); if(!f) return; lb.querySelector("img").src=f.dataset.src; lb.hidden=false; document.body.style.overflow="hidden";});
+  lb.addEventListener("click",()=>{lb.hidden=true; document.body.style.overflow="";});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lb.hidden) lb.click();});
+</script>
+<script src="karsilama.js"></script>
+<script src="kurulum.js"></script>
+</body>
+</html>

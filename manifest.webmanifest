@@ -1,0 +1,20 @@
+{
+  "name": "Boyut Lazer",
+  "short_name": "Boyut Lazer",
+  "description": "Kâhta'da lazer kesim: kişiye özel plakalık, İBAN standı, RGB ışıklı tabela ve hediyelik ürünler.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "icons": [
+    { "src": "gorseller/simge/simge-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "gorseller/simge/simge-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "gorseller/simge/simge-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Plakalığını Tasarla", "url": "./tasarla.html", "icons": [{ "src": "gorseller/simge/simge-192.png", "sizes": "192x192" }] },
+    { "name": "İBANlığını Tasarla", "url": "./iban.html", "icons": [{ "src": "gorseller/simge/simge-192.png", "sizes": "192x192" }] }
+  ]
+}

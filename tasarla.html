@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" type="image/png" href="gorseller/simge/favicon-64.png">
+<link rel="apple-touch-icon" href="gorseller/simge/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boyut Lazer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<title>Kendi Plakalığını Kendin Tasarla | Boyut Lazer</title>
+<meta name="claude:search" content="Araç plakalığı tasarım aracı: paket, model, isim, font, renk, çizgi, ikon ve araç logosu seçilir, canlı önizleme anında değişir, sipariş WhatsApp mesajı olarak gönderilir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@600&family=Anton&family=Russo+One&family=Black+Ops+One&family=Righteous&family=Alfa+Slab+One&family=Pacifico&family=Kaushan+Script&family=Great+Vibes&family=Yellowtail&family=Orbitron:wght@800&family=Audiowide&family=Playfair+Display:ital,wght@1,800&family=Bungee&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f2f2f4;--card:#fff;--line:#e2e2e6;--acc:#d71920;--txt:#16171b;--mut:#71737b}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45;padding-bottom:110px}
+  .wrap{max-width:600px;margin:0 auto;padding:0 12px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 6px}
+  .logo{font-weight:900;letter-spacing:.06em}
+  .logo b{color:var(--acc)}
+  .top a{color:var(--mut);font-size:.85rem;text-decoration:none}
+  .welcome{background:#16171b;color:#fff;border-radius:16px;padding:16px;margin:8px 0 14px}
+  .welcome h1{font-size:1.25rem;letter-spacing:.02em}
+  .welcome p{color:#c9cad0;font-size:.92rem;margin-top:4px}
+  h2{font-size:1rem;margin:18px 2px 10px;display:flex;gap:8px;align-items:center}
+  h2 i{font-style:normal;background:var(--acc);color:#fff;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.8rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pk button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+  .pk button.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(215,25,32,.12)}
+  .pk b{display:block;font-size:1rem}
+  .pk small{color:var(--mut);font-size:.78rem;display:block}
+  .pk em{font-style:normal;font-weight:800;font-size:1.1rem;display:block;margin-top:6px}
+  .prev{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0}
+  .prev .card{padding:10px}
+  .prev .t{font-size:.8rem;font-weight:800;margin:0 2px 6px;display:flex;justify-content:space-between}
+  .prev .t span{color:var(--mut);font-weight:500}
+  .prev svg{width:100%;height:auto;display:block}
+  label.l{display:block;font-size:.8rem;color:var(--mut);margin:12px 2px 6px}
+  label.l:first-child{margin-top:0}
+  select,input[type=text]{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:1rem;padding:0 14px;color:var(--txt);appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat}
+  select:focus,input:focus{outline:none;border-color:var(--acc)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg button{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--txt);display:grid;place-items:center}
+  .seg button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+  .seg svg{width:22px;height:22px}
+  .fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:330px;overflow:auto;padding:2px}
+  .fonts button{background:#16171b;color:#fff;border:2px solid #16171b;border-radius:12px;padding:10px;text-align:left;cursor:pointer;min-height:64px;overflow:hidden}
+  .fonts button.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(215,25,32,.25)}
+  .fonts span{display:block;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fonts small{color:#9a9ba2;font-size:.7rem;font-family:system-ui}
+  .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .colors button{aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+  .colors button.sel{box-shadow:0 0 0 3px var(--acc)}
+  .cname{font-size:.85rem;color:var(--mut);margin-top:8px}
+  input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+  .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.92rem}
+  .chk input{width:22px;height:22px;accent-color:var(--acc)}
+  .help{border:1.5px dashed var(--line);border-radius:16px;padding:14px;margin-top:14px;font-size:.9rem;color:var(--mut)}
+  .help b{color:var(--txt);display:block;margin-bottom:4px}
+  .help a{display:inline-flex;margin-top:10px;background:#25d366;color:#fff;font-weight:800;padding:10px 16px;border-radius:10px;text-decoration:none}
+  .bot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:10;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  .bot .in{max-width:600px;margin:0 auto;display:flex;gap:12px;align-items:center}
+  .tot{flex:1;font-size:.8rem;color:var(--mut)}
+  .tot b{display:block;color:var(--txt);font-size:1.25rem;white-space:nowrap}
+  .tot b.yok{font-size:.95rem}
+  .pk em.yok{font-size:.85rem;color:var(--mut);font-weight:600}
+  .send{background:#25d366;color:#fff;font-weight:800;text-decoration:none;min-height:52px;padding:0 18px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
+
+  /* ---- marka arka planı (tüm sayfalarda aynı) ---- */
+  body{background:#0b0c10}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,12,16,.3),rgba(11,12,16,.55)),url("gorseller/arkaplan-2.jpg") center/cover no-repeat}
+  .top .logo{color:#fff}
+  .top a{color:#c9cad0}
+  h2{color:#fff}
+  .prev{background:rgba(11,12,16,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 -12px;padding:8px 12px}
+  .help{background:var(--card)}
+  .help b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="logo">BOYUT <b>LAZER</b></span><a href="index.html">Ana sayfa</a></div>
+
+  <div class="welcome">
+    <h1>KENDİ PLAKALIĞINI KENDİN TASARLA</h1>
+    <p>Hoş geldin! 👋 Paketini seç, plakalığını aşağıda tasarla. Önizleme her seçimde anında değişir. Bitince siparişini tek dokunuşla WhatsApp'tan gönder.</p>
+  </div>
+
+  <h2><i>1</i>Kaç adet?</h2>
+  <div class="pk" id="pk"></div>
+
+  <div class="prev">
+    <div class="card">
+      <div class="t">ÖN PLAKALIK <span id="prevSub">Arka plakalık da aynısı</span></div>
+      <svg id="svg" viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg" aria-label="Plakalık önizleme"></svg>
+    </div>
+  </div>
+
+  <h2><i>2</i>Tasarım</h2>
+  <div class="card">
+    <label class="l">Model</label>
+    <select id="model"></select>
+
+    <label class="l">Plakalıkta yazacak isim</label>
+    <input type="text" id="metin" maxlength="26" placeholder="Örn: BOYUT LAZER" autocomplete="off">
+
+    <label class="l">Yazı fontu</label>
+    <div class="fonts" id="fonts"></div>
+
+    <label class="l">Yazı rengi</label>
+    <div class="colors" id="colors"></div>
+    <div class="cname" id="cname"></div>
+
+    <label class="l">Hizalama</label>
+    <div class="seg" id="hiza">
+      <button data-v="sol" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 10h11M3 14h18M3 18h11" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button data-v="orta" class="sel" aria-label="Orta"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 10h10M3 14h18M7 18h10" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button data-v="sağ" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M3 6h18M10 10h11M3 14h18M10 18h11" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+
+    <div class="g2">
+      <div><label class="l">Sol çizgi</label><select id="solCizgi"></select></div>
+      <div><label class="l">Sağ çizgi</label><select id="sagCizgi"></select></div>
+      <div><label class="l">Sol ikon</label><select id="solIkon"></select></div>
+      <div><label class="l">Sağ ikon</label><select id="sagIkon"></select></div>
+    </div>
+
+    <label class="l">Araç logosu</label>
+    <select id="logo"></select>
+    <div class="seg" id="logoPos" style="margin-top:8px" hidden>
+      <button data-v="sol" class="sel">Sol</button><button data-v="orta">Orta</button><button data-v="sağ">Sağ</button>
+    </div>
+
+    <label class="l">Yazı boyutu <span id="boyVal">%90</span></label>
+    <input type="range" id="boy" min="60" max="110" value="90">
+  </div>
+
+  <h2><i>3</i>Arka plakalık</h2>
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="arkaFarkli"> Arka plakalıkta farklı yazı olsun</label>
+    <input type="text" id="arkaMetin" maxlength="26" placeholder="Arka plakalık yazısı" hidden>
+  </div>
+
+  <div class="help">
+    <b>Kendi logonu eklemek mi istiyorsun?</b>
+    Logonu WhatsApp'tan gönder, plakalığına birlikte yerleştirelim.
+    <br><a id="logoWa" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
+  </div>
+</div>
+
+<div class="bot"><div class="in">
+  <div class="tot">Ödenecek tutar<b id="tot">—</b></div>
+  <a class="send" id="send" target="_blank" rel="noopener">Siparişi WhatsApp'tan Gönder</a>
+</div></div>
+
+<script>
+/* ============ AYARLAR (buradan düzenle) ============ */
+const WHATSAPP_NO = "905374316811";
+// fiyat: sayı yaz (ör. 700). null bırakılırsa "Fiyat için yazın" görünür.
+const PAKETLER = [
+  {ad:"1 Takım", alt:"2 adet",  adet:2,  fiyat:null},
+  {ad:"2 Takım", alt:"4 adet",  adet:4,  fiyat:null},
+  {ad:"4 Takım", alt:"8 adet",  adet:8,  fiyat:null},
+  {ad:"8 Takım", alt:"16 adet", adet:16, fiyat:null},
+  {ad:"Tek Adet", alt:"1 adet", adet:1,  fiyat:null},
+  {ad:"Motosiklet", alt:"1 adet", adet:1, fiyat:null}
+];
+const MODELLER = [
+  {ad:"Parlak",            serit:"parlak"},
+  {ad:"Mat",               serit:"mat"},
+  {ad:"Mat – beyaz orta",  serit:"beyaz"},
+  {ad:"Lip model",         serit:"lip"},
+  {ad:"Bayraklı – Türkiye",serit:"parlak", bayrak:["#e30a17","#ffffff","#e30a17"]},
+  {ad:"Bayraklı – Almanya",serit:"parlak", bayrak:["#000000","#dd0000","#ffce00"]},
+  {ad:"Bayraklı – İtalya", serit:"parlak", bayrak:["#009246","#ffffff","#ce2b37"]},
+  {ad:"Bayraklı – Fransa", serit:"parlak", bayrak:["#0055a4","#ffffff","#ef4135"]}
+];
+const FONTLAR = [
+  ["Bebas Neue","'Bebas Neue',Impact,sans-serif"],["Anton","Anton,Impact,sans-serif"],
+  ["Oswald","Oswald,'Arial Narrow',sans-serif"],["Russo One","'Russo One',sans-serif"],
+  ["Black Ops One","'Black Ops One',Impact,sans-serif"],["Orbitron","Orbitron,sans-serif"],
+  ["Audiowide","Audiowide,sans-serif"],["Righteous","Righteous,sans-serif"],
+  ["Bungee","Bungee,sans-serif"],["Alfa Slab One","'Alfa Slab One',Georgia,serif"],
+  ["Playfair","'Playfair Display',Georgia,serif"],["Permanent Marker","'Permanent Marker',cursive"],
+  ["Pacifico","Pacifico,'Brush Script MT',cursive"],["Kaushan Script","'Kaushan Script',cursive"],
+  ["Yellowtail","Yellowtail,cursive"],["Great Vibes","'Great Vibes','Segoe Script',cursive"],
+  ["Arial Black","'Arial Black',Arial,sans-serif"]
+];
+const RENKLER = [
+  ["Kırmızı","#d71920"],["Lacivert","#1b2a6b"],["Açık mavi","#2f9be8"],["Yeşil","#1f9d55"],
+  ["Turuncu","#ff7a00"],["Sarı","#ffd400"],["Pembe","#ff4fa3"],["Mor","#7b3fe4"],
+  ["Simli bronz","url(#bronz)"],["Simli altın","url(#altin)"],["Beyaz","#ffffff"],["Gri","#9aa0a6"]
+];
+const IKONLAR = ["Yok","Kalp","Taç","Türk bayrağı","Sonsuzluk","Yıldız"];
+const CIZGILER = ["Yok","Tek çizgi","Çift çizgi"];
+const MARKALAR = ["Audi","BMW","Mercedes","Volkswagen","Renault","Fiat","Ford","Toyota","Honda","Hyundai","Opel","Peugeot","Citroën","Škoda","Seat","Cupra","Nissan","Kia","Dacia","Volvo","Mazda","Suzuki","Jeep","Land Rover","Porsche","Tesla","Mini","Chery","TOGG","Mitsubishi","Alfa Romeo","Lexus","Subaru","Chevrolet","Dodge","DS"];
+/* =================================================== */
+
+const $=s=>document.querySelector(s);
+const S={pk:0,model:0,metin:"",font:0,renk:0,hiza:"orta",solCizgi:"Yok",sagCizgi:"Yok",solIkon:"Yok",sagIkon:"Yok",logo:"",logoPos:"sol",boy:90,arka:""};
+const tl=n=>"₺"+n.toLocaleString("tr-TR",{minimumFractionDigits:2});
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+// ---- arayüzü doldur
+$("#pk").innerHTML=PAKETLER.map((p,i)=>`<button data-i="${i}" class="${i==0?'sel':''}"><b>${p.ad}</b><small>${p.alt}</small><em class="${p.fiyat==null?'yok':''}">${p.fiyat!=null?tl(p.fiyat):"Fiyat için yazın"}</em></button>`).join("");
+$("#model").innerHTML=MODELLER.map((m,i)=>`<option value="${i}">${m.ad}</option>`).join("");
+const opts=a=>a.map(v=>`<option>${v}</option>`).join("");
+$("#solCizgi").innerHTML=$("#sagCizgi").innerHTML=opts(CIZGILER);
+$("#solIkon").innerHTML=$("#sagIkon").innerHTML=opts(IKONLAR);
+$("#logo").innerHTML=`<option value="">Logo yok</option>`+MARKALAR.map(m=>`<option>${m}</option>`).join("");
+$("#colors").innerHTML=RENKLER.map((r,i)=>`<button data-i="${i}" class="${i==0?'sel':''}" aria-label="${r[0]}" style="background:${r[1].startsWith('url')?(r[0].includes('altın')?'linear-gradient(135deg,#fff3b0,#c99a1e,#fff0a0)':'linear-gradient(135deg,#f3c79a,#9a5a26,#e8b07a)'):r[1]}"></button>`).join("");
+function drawFonts(){
+  const t=esc((S.metin||"Boyut Lazer"));
+  $("#fonts").innerHTML=FONTLAR.map((f,i)=>`<button data-i="${i}" class="${i==S.font?'sel':''}"><span style="font-family:${f[1]}">${t}</span><small>${f[0]}</small></button>`).join("");
+}
+drawFonts();
+
+// ---- olaylar
+function tap(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");fn(b);draw();});}
+tap("#pk",b=>S.pk=+b.dataset.i);
+tap("#fonts",b=>S.font=+b.dataset.i);
+tap("#colors",b=>S.renk=+b.dataset.i);
+tap("#hiza",b=>S.hiza=b.dataset.v);
+tap("#logoPos",b=>S.logoPos=b.dataset.v);
+const ch=(id,k,f=v=>v)=>$(id).addEventListener("change",e=>{S[k]=f(e.target.value);draw();});
+ch("#model","model",Number);ch("#solCizgi","solCizgi");ch("#sagCizgi","sagCizgi");ch("#solIkon","solIkon");ch("#sagIkon","sagIkon");
+ch("#logo","logo");
+$("#metin").addEventListener("input",e=>{S.metin=e.target.value;drawFonts();draw();});
+$("#boy").addEventListener("input",e=>{S.boy=+e.target.value;$("#boyVal").textContent="%"+S.boy;draw();});
+$("#arkaFarkli").addEventListener("change",e=>{$("#arkaMetin").hidden=!e.target.checked;if(!e.target.checked)S.arka="";draw();});
+$("#arkaMetin").addEventListener("input",e=>{S.arka=e.target.value;draw();});
+
+// ---- ikon çizimleri (40x40 kutu, merkez 0,0)
+function ikon(ad,c){
+  switch(ad){
+    case "Kalp": return `<path d="M0 14 C-22 0,-16 -18,-6 -14 C-2 -12,0 -8,0 -7 C0 -8,2 -12,6 -14 C16 -18,22 0,0 14Z" fill="${c}"/>`;
+    case "Taç": return `<path d="M-16 10 L-18 -10 L-8 -1 L0 -14 L8 -1 L18 -10 L16 10Z" fill="${c}"/>`;
+    case "Türk bayrağı": return `<rect x="-19" y="-13" width="38" height="26" rx="2" fill="#e30a17"/><circle cx="-4" cy="0" r="8" fill="#fff"/><circle cx="-2" cy="0" r="6.4" fill="#e30a17"/><path d="M7 0 L2.2 1.6 L5.2 -2.5 L5.2 2.5 L2.2 -1.6Z" fill="#fff"/>`;
+    case "Sonsuzluk": return `<path d="M0 0 C-6 -9,-18 -9,-18 0 C-18 9,-6 9,0 0 C6 -9,18 -9,18 0 C18 9,6 9,0 0Z" fill="none" stroke="${c}" stroke-width="3.5"/>`;
+    case "Yıldız": return `<path d="M0 -15 L4.4 -4.6 L15 -4.6 L6.5 2 L9.6 13 L0 6.5 L-9.6 13 L-6.5 2 L-15 -4.6 L-4.4 -4.6Z" fill="${c}"/>`;
+  } return "";
+}
+function cizgi(ad,c){ // 44 genişlik, merkez 0
+  if(ad==="Tek çizgi") return `<rect x="-20" y="-1.8" width="40" height="3.6" rx="1.8" fill="${c}"/>`;
+  if(ad==="Çift çizgi") return `<rect x="-20" y="-6" width="40" height="3" rx="1.5" fill="${c}"/><rect x="-20" y="3" width="40" height="3" rx="1.5" fill="${c}"/>`;
+  return "";
+}
+function logoRozet(m){
+  const s=m.toLocaleUpperCase("tr"), fs=s.length>8?7:s.length>5?9:11;
+  return `<circle r="18" fill="#eef0f3" stroke="#bfc3ca" stroke-width="1.5"/><text y="${fs/3}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="${fs}" fill="#16171b">${esc(s)}</text>`;
+}
+
+// ---- plakalık çizimi
+const SX0=26, SX1=574, SY=178; // yazı şeridi yatay sınırları, şerit ortası
+function draw(){
+  const m=MODELLER[S.model], f=FONTLAR[S.font], r=RENKLER[S.renk];
+  let c=r[1];
+  const serit={parlak:"url(#parlak)",mat:"#232427",beyaz:"#f4f4f2",lip:"url(#parlak)"}[m.serit];
+  const lineC = c;
+  let s=`<defs>
+    <linearGradient id="parlak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3c42"/><stop offset=".45" stop-color="#0d0e10"/><stop offset="1" stop-color="#1c1d21"/></linearGradient>
+    <linearGradient id="altin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#c99a1e"/><stop offset="1" stop-color="#fff0a0"/></linearGradient>
+    <linearGradient id="bronz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c79a"/><stop offset=".5" stop-color="#9a5a26"/><stop offset="1" stop-color="#e8b07a"/></linearGradient>
+    <pattern id="izgara" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#141518"/><rect y="2" width="11" height="3.5" rx="1.5" fill="#2b2d33"/></pattern>
+  </defs>
+  <rect x="2" y="2" width="596" height="206" rx="14" fill="${m.serit==='mat'?'#202124':'#0f1012'}"/>
+  <rect x="14" y="12" width="572" height="140" rx="8" fill="url(#izgara)"/>
+  <rect x="150" y="40" width="300" height="80" rx="6" fill="#fafafa" stroke="#111" stroke-width="2"/>
+  <rect x="150" y="40" width="34" height="80" rx="6" fill="#1b3f9c"/><rect x="170" y="40" width="14" height="80" fill="#1b3f9c"/>
+  <text x="167" y="108" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14" fill="#fff">TR</text>
+  <text x="318" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="40" fill="#111" letter-spacing="2">02 BL 002</text>
+  <rect x="14" y="158" width="572" height="42" rx="6" fill="${serit}"/>`;
+  if(m.serit==="lip") s+=`<path d="M40 200 Q300 222 560 200 Z" fill="#0d0e10"/>`;
+  if(m.bayrak){
+    const b=m.bayrak, w=10;
+    [0,1,2].forEach(k=>{s+=`<polygon points="${14+k*w},158 ${14+(k+1)*w+18},158 ${14+(k+1)*w},200 ${14+k*w-18<14?14:14+k*w-18},200" fill="${b[k]}"/>`;
+                        s+=`<polygon points="${586-(k+1)*w-18},158 ${586-k*w},158 ${586-k*w},200 ${586-(k+1)*w},200" fill="${b[2-k]}"/>`;});
+  }
+  if(m.serit==="beyaz" && S.renk===10) c="#16171b"; // beyaz şeritte beyaz yazı görünmez
+  s+=`<g id="grp"></g>`;
+  $("#svg").innerHTML=s;
+  layout(c,lineC,f[1],S.metin||"PLAKALIK YAZISI",m);
+  // önizleme başlığı + logo konumu + toplam + mesaj
+  $("#prevSub").textContent=S.arka?"Arka plakalıkta: "+S.arka:"Arka plakalık da aynısı";
+  $("#logoPos").hidden=!S.logo;
+  $("#cname").textContent="Seçili renk: "+r[0];
+  const p=PAKETLER[S.pk];
+  $("#tot").textContent=p.fiyat!=null?tl(p.fiyat):"Fiyat için yazın";$("#tot").className=p.fiyat==null?"yok":"";
+  const satir=[["Paket",p.ad+" ("+p.alt+")"],["Model",m.ad],["Yazı",(S.metin||"-")],["Font",f[0]],["Renk",r[0]],["Hizalama",S.hiza],
+    ["Sol çizgi",S.solCizgi],["Sağ çizgi",S.sagCizgi],["Sol ikon",S.solIkon],["Sağ ikon",S.sagIkon],
+    ["Araç logosu",S.logo?S.logo+" ("+S.logoPos+")":"Yok"],["Yazı boyutu","%"+S.boy],["Arka plakalık",S.arka||"Ön ile aynı"]];
+  if(p.fiyat!=null) satir.push(["Tutar",tl(p.fiyat)]);
+  const msg="Merhaba, Boyut Lazer'den kişiye özel plakalık siparişi vermek istiyorum.\n\n"+satir.map(x=>"• "+x[0]+": "+x[1]).join("\n");
+  $("#send").href="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent(msg);
+  $("#logoWa").href="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent("Merhaba, plakalığıma kendi logomu eklemek istiyorum.");
+}
+
+function layout(c,lineC,font,metin,m){
+  const g=$("#grp");
+  let x0=SX0+(m.bayrak?50:12), x1=SX1-(m.bayrak?50:12);
+  let out="";
+  const logoW=44;
+  if(S.logo&&S.logoPos==="sol"){out+=`<g transform="translate(${x0+20},${SY})">${logoRozet(S.logo)}</g>`;x0+=logoW+4;}
+  if(S.logo&&S.logoPos==="sağ"){out+=`<g transform="translate(${x1-20},${SY})">${logoRozet(S.logo)}</g>`;x1-=logoW+4;}
+  // ortadaki grup parçaları
+  const parca=[];
+  if(S.solIkon!=="Yok") parca.push({w:40,svg:ikon(S.solIkon,c)});
+  if(S.solCizgi!=="Yok") parca.push({w:44,svg:cizgi(S.solCizgi,lineC)});
+  if(S.logo&&S.logoPos==="orta") parca.push({w:42,svg:logoRozet(S.logo)});
+  parca.push({text:true});
+  if(S.sagCizgi!=="Yok") parca.push({w:44,svg:cizgi(S.sagCizgi,lineC)});
+  if(S.sagIkon!=="Yok") parca.push({w:40,svg:ikon(S.sagIkon,c)});
+  // yazıyı ölç
+  let fs=30*S.boy/100;
+  g.innerHTML=`<text id="ölç" font-family="${font}" font-size="${fs}">${esc(metin.toLocaleUpperCase("tr"))}</text>`;
+  let tw=g.firstChild.getComputedTextLength();
+  const gap=8, digerW=parca.filter(p=>!p.text).reduce((a,p)=>a+p.w+gap,0);
+  const avail=x1-x0-digerW;
+  if(tw>avail){fs*=avail/tw;tw=avail;}
+  const top=digerW+tw;
+  let x = S.hiza==="sol"?x0 : S.hiza==="sağ"?x1-top : (x0+x1-top)/2;
+  parca.forEach(p=>{
+    if(p.text){out+=`<text x="${x}" y="${SY}" dominant-baseline="central" font-family="${font}" font-size="${fs.toFixed(1)}" fill="${c}" stroke="${c==='#ffffff'?'none':'rgba(0,0,0,.25)'}" stroke-width=".4">${esc(metin.toLocaleUpperCase("tr"))}</text>`;x+=tw+gap;}
+    else{out+=`<g transform="translate(${x+p.w/2},${SY}) scale(.85)">${p.svg}</g>`;x+=p.w+gap;}
+  });
+  g.innerHTML=out;
+}
+
+draw();
+document.fonts&&document.fonts.ready.then(draw);
+</script>
+<script src="karsilama.js"></script>
+<script src="kurulum.js"></script>
+</body>
+</html>

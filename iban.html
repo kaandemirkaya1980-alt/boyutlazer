@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" type="image/png" href="gorseller/simge/favicon-64.png">
+<link rel="apple-touch-icon" href="gorseller/simge/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boyut Lazer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<title>Kendi İBAN Standını Kendin Tasarla | Boyut Lazer</title>
+<meta name="claude:search" content="İBAN standı tasarım aracı: şekil, gövde, çerçeve tipi ve rengi, işletme adı, banka ve İBAN girilir; canlı önizleme gösterilir, sipariş WhatsApp mesajı olarak gönderilir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Oswald:wght@600&family=Playfair+Display:wght@800&family=Cinzel:wght@700&family=Great+Vibes&family=Pacifico&family=Kaushan+Script&family=Alfa+Slab+One&family=Righteous&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f2f2f4;--card:#fff;--line:#e2e2e6;--acc:#c9961a;--txt:#16171b;--mut:#71737b}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45;padding-bottom:100px}
+  .wrap{max-width:600px;margin:0 auto;padding:0 12px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 6px}
+  .logo{font-weight:900;letter-spacing:.06em}.logo b{color:var(--acc)}
+  .top a{color:var(--mut);font-size:.85rem;text-decoration:none}
+  .welcome{background:#16171b;color:#fff;border-radius:16px;padding:16px;margin:8px 0 10px}
+  .welcome h1{font-size:1.2rem;letter-spacing:.02em}
+  .welcome p{color:#c9cad0;font-size:.92rem;margin-top:4px}
+  .ozel{display:flex;gap:12px;align-items:center;background:#e9fbef;border:1.5px solid #25d366;border-radius:16px;padding:12px 14px;margin-bottom:6px;text-decoration:none;color:var(--txt)}
+  .ozel .ic{flex:none;width:44px;height:44px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:1.3rem}
+  .ozel b{display:block;font-size:.98rem}.ozel small{color:var(--mut);font-size:.82rem}
+  h2{font-size:1rem;margin:18px 2px 10px;display:flex;gap:8px;align-items:center}
+  h2 i{font-style:normal;background:var(--acc);color:#fff;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.8rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .prev{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0}
+  .prev .card{padding:10px;background:linear-gradient(#e9e4dc,#d8cfc2)}
+  .prev svg{width:100%;height:auto;max-height:42vh;display:block;margin:0 auto}
+  label.l{display:block;font-size:.8rem;color:var(--mut);margin:14px 2px 6px}
+  label.l:first-child{margin-top:0}
+  input[type=text]{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:1rem;padding:0 14px;color:var(--txt)}
+  input:focus{outline:none;border-color:var(--acc)}
+  .hint{font-size:.78rem;color:var(--mut);margin:4px 2px 0}
+  .hint.err{color:#c62828}
+  .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .shapes button,.seg button{border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;color:var(--txt);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;justify-content:center}
+  .shapes svg{width:34px;height:34px}
+  .shapes button.sel,.seg button.sel{border-color:var(--acc);background:#fbf4e2;box-shadow:0 0 0 2px var(--acc) inset}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg.four{grid-template-columns:repeat(5,1fr)}
+  .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .sw button{border:0;background:none;cursor:pointer;font:inherit;font-size:.68rem;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:4px}
+  .sw span{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);display:block}
+  .sw button.sel span{box-shadow:0 0 0 3px var(--acc)}
+  .fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:260px;overflow:auto;padding:2px}
+  .fonts button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:left;cursor:pointer;min-height:58px;overflow:hidden;color:var(--txt)}
+  .fonts button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+  .fonts span{display:block;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fonts small{color:var(--mut);font-size:.7rem}
+  .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.92rem;margin-top:8px}
+  .chk input{width:22px;height:22px;accent-color:var(--acc)}
+  .bot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:10;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  .bot .in{max-width:600px;margin:0 auto;display:flex;gap:12px;align-items:center}
+  .tot{flex:1;font-size:.8rem;color:var(--mut)}
+  .tot b{display:block;color:var(--txt);font-size:.95rem;white-space:nowrap}
+  .send{background:#25d366;color:#fff;font-weight:800;text-decoration:none;min-height:52px;padding:0 18px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem}
+
+  /* ---- marka arka planı (tüm sayfalarda aynı) ---- */
+  body{background:#0b0c10}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,12,16,.3),rgba(11,12,16,.55)),url("gorseller/arkaplan-2.jpg") center/cover no-repeat}
+  .top .logo{color:#fff}
+  .top a{color:#c9cad0}
+  h2{color:#fff}
+  .prev{background:rgba(11,12,16,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 -12px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="logo">BOYUT <b>LAZER</b></span><a href="index.html">Ana sayfa</a></div>
+
+  <div class="welcome">
+    <h1>KENDİ İBAN STANDINI KENDİN TASARLA</h1>
+    <p>Hoş geldin! 👋 İşletmene özel İBAN standını aşağıda tasarla. Önizleme her seçimde anında değişir.</p>
+  </div>
+
+  <a class="ozel" id="ozel" target="_blank" rel="noopener">
+    <span class="ic">✆</span>
+    <span><b>Sana özel tasarım ister misin?</b><small>Logolu, motifli veya farklı bir fikir için WhatsApp'tan bize yaz.</small></span>
+  </a>
+
+  <div class="prev"><div class="card">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="İBAN standı önizleme"></svg>
+  </div></div>
+
+  <h2><i>1</i>Stand şekli</h2>
+  <div class="card">
+    <div class="shapes" id="sekil">
+      <button data-v="dikey" class="sel"><svg viewBox="0 0 40 40"><rect x="11" y="4" width="18" height="32" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Dikdörtgen<br>(dikey)</button>
+      <button data-v="yatay"><svg viewBox="0 0 40 40"><rect x="4" y="11" width="32" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Dikdörtgen<br>(yatay)</button>
+      <button data-v="kemer"><svg viewBox="0 0 40 40"><path d="M10 36V18a10 10 0 0 1 20 0v18Z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Yarım<br>daire</button>
+      <button data-v="kare"><svg viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Kare</button>
+    </div>
+    <label class="l">Stand gövde rengi</label>
+    <div class="sw" id="govde"></div>
+  </div>
+
+  <h2><i>2</i>Çerçeve</h2>
+  <div class="card">
+    <div class="seg four" id="cerceve">
+      <button data-v="yok">Yok</button>
+      <button data-v="tam" class="sel">Tam</button>
+      <button data-v="kesik">Kesik</button>
+      <button data-v="yarim-ust">Yarım<br>(üst)</button>
+      <button data-v="yarim-alt">Yarım<br>(alt)</button>
+    </div>
+    <div id="cerRenkBox">
+      <label class="l">Çerçeve rengi</label>
+      <div class="sw" id="cerRenk"></div>
+    </div>
+  </div>
+
+  <h2><i>3</i>İşletme adı</h2>
+  <div class="card">
+    <label class="l">İşletme adı</label>
+    <input type="text" id="isim" maxlength="30" placeholder="Örn: İnci Tanem Tuhafiye" autocomplete="off">
+    <label class="l">Alt satır (isteğe bağlı)</label>
+    <input type="text" id="alt" maxlength="30" placeholder="Örn: Yıldız Kılıç" autocomplete="off">
+    <label class="l">Konumu</label>
+    <div class="seg" id="isimPos"><button data-v="ust" class="sel">Üst</button><button data-v="orta">Orta</button><button data-v="alt">Alt</button></div>
+    <label class="l">Yazı fontu</label>
+    <div class="fonts" id="fonts"></div>
+    <label class="l">Yazı rengi</label>
+    <div class="sw" id="yaziRenk"></div>
+  </div>
+
+  <h2><i>4</i>İBAN</h2>
+  <div class="card">
+    <label class="l">Banka adı (isteğe bağlı)</label>
+    <input type="text" id="banka" maxlength="30" placeholder="Örn: Ziraat Bankası" autocomplete="off">
+    <label class="l">Hesap sahibi (isteğe bağlı)</label>
+    <input type="text" id="sahip" maxlength="30" placeholder="Örn: Yıldız Kılıç" autocomplete="off">
+    <label class="l">İBAN</label>
+    <input type="text" id="iban" maxlength="32" inputmode="text" autocapitalize="characters" placeholder="TR00 0000 0000 0000 0000 0000 00" autocomplete="off">
+    <div class="hint" id="ibanHint">TR ile başlayan 26 karakter.</div>
+    <label class="l">Konumu</label>
+    <div class="seg" id="ibanPos"><button data-v="ust">Üst</button><button data-v="orta">Orta</button><button data-v="alt" class="sel">Alt</button></div>
+    <label class="chk"><input type="checkbox" id="qr" checked> QR kod alanı olsun</label>
+    <div class="hint">QR kodu siparişten sonra senin bilgilerinle hazırlıyoruz.</div>
+  </div>
+</div>
+
+<div class="bot"><div class="in">
+  <div class="tot">Fiyat<b id="tot">Fiyat için yazın</b></div>
+  <a class="send" id="send" target="_blank" rel="noopener">Siparişi WhatsApp'tan Gönder</a>
+</div></div>
+
+<script>
+/* ============ AYARLAR ============ */
+const WHATSAPP_NO = "905374316811";
+const FIYAT = null; // ör. 450 yazılınca altta görünür
+const GOVDE = [["Beyaz pleksi","#f7f7f5"],["Siyah pleksi","#17171a"],["Sarı ahşap","#f2b51c"],["Doğal ahşap","#d8b48a"],["Siyah ahşap","#2a2522"]];
+const CERCEVE = [
+  ["Gold pleksi","url(#gold)","linear-gradient(135deg,#fff1a8,#c9961a,#fff0a0,#a8780e)"],
+  ["Gümüş pleksi","url(#gumus)","linear-gradient(135deg,#fff,#9ea3ab,#f1f1f1,#7d828a)"],
+  ["Sarı ahşap","#e9a913"],["Siyah ahşap","#1c1a19"],["Kırmızı ahşap","#c62026"],
+  ["Beyaz ahşap","#fbfbf9"],["Mavi ahşap","#1f5fbf"],["Pembe ahşap","#f06aa5"],["Yeşil ahşap","#2e8b4e"]
+];
+const YAZI = [["Gold","url(#gold)","linear-gradient(135deg,#fff1a8,#c9961a,#a8780e)"],["Siyah","#16171b"],["Beyaz","#ffffff"],["Gümüş","url(#gumus)","linear-gradient(135deg,#fff,#9ea3ab,#7d828a)"],["Kırmızı","#c62026"],["Lacivert","#1b2a6b"],["Kahve","#6b4226"],["Yeşil","#2e8b4e"],["Pembe","#e84393"],["Mavi","#1f5fbf"]];
+const FONTLAR = [["Zarif el yazısı","'Great Vibes','Segoe Script',cursive"],["Klasik","'Playfair Display',Georgia,serif"],["Asil","Cinzel,Georgia,serif"],["Modern kalın","Montserrat,'Arial Black',sans-serif"],["Dar","Oswald,'Arial Narrow',sans-serif"],["Kaligrafi","'Kaushan Script',cursive"],["Yuvarlak el yazısı","Pacifico,cursive"],["Slab","'Alfa Slab One',Georgia,serif"],["Retro","Righteous,sans-serif"],["Afiş","'Bebas Neue',Impact,sans-serif"]];
+/* ================================ */
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const S={sekil:"dikey",govde:0,cerceve:"tam",yarimParca:"alt",cerRenk:0,isim:"",alt:"",isimPos:"ust",font:0,yazi:0,banka:"",sahip:"",iban:"",ibanPos:"alt",qr:true};
+
+const swatch=(arr,id,sel)=>{$(id).innerHTML=arr.map((r,i)=>`<button data-i="${i}" class="${i==sel?'sel':''}"><span style="background:${r[2]||r[1]}"></span>${r[0]}</button>`).join("");};
+swatch(GOVDE,"#govde",0);swatch(CERCEVE,"#cerRenk",0);swatch(YAZI,"#yaziRenk",0);
+function drawFonts(){const t=esc(S.isim||"İşletme Adı");$("#fonts").innerHTML=FONTLAR.map((f,i)=>`<button data-i="${i}" class="${i==S.font?'sel':''}"><span style="font-family:${f[1]}">${t}</span><small>${f[0]}</small></button>`).join("");}
+drawFonts();
+
+function tap(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");fn(b);draw();});}
+tap("#sekil",b=>S.sekil=b.dataset.v);
+tap("#govde",b=>S.govde=+b.dataset.i);
+tap("#cerceve",b=>{const v=b.dataset.v;if(v.startsWith("yarim")){S.cerceve="yarim";S.yarimParca=v.slice(6);}else S.cerceve=v;});
+tap("#cerRenk",b=>S.cerRenk=+b.dataset.i);
+tap("#isimPos",b=>S.isimPos=b.dataset.v);
+tap("#ibanPos",b=>S.ibanPos=b.dataset.v);
+tap("#fonts",b=>S.font=+b.dataset.i);
+tap("#yaziRenk",b=>S.yazi=+b.dataset.i);
+["isim","alt","banka","sahip"].forEach(k=>$("#"+k).addEventListener("input",e=>{S[k]=e.target.value;if(k==="isim")drawFonts();draw();}));
+$("#qr").addEventListener("change",e=>{S.qr=e.target.checked;draw();});
+$("#iban").addEventListener("input",e=>{
+  let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,26);
+  e.target.value=v.replace(/(.{4})/g,"$1 ").trim();
+  S.iban=v;
+  const h=$("#ibanHint");
+  if(!v){h.textContent="TR ile başlayan 26 karakter.";h.className="hint";}
+  else if(!v.startsWith("TR")){h.textContent="İBAN TR ile başlamalı.";h.className="hint err";}
+  else if(v.length<26){h.textContent=`${v.length}/26 karakter`;h.className="hint";}
+  else{h.textContent="✓ İBAN uzunluğu doğru";h.className="hint";}
+  draw();
+});
+
+// ---- ölçüler
+const BOY={dikey:[300,420],yatay:[440,300],kemer:[300,420],kare:[360,360]};
+const fmtIban=v=>(v||"TR00000000000000000000000000".slice(0,26)).replace(/(.{4})/g,"$1 ").trim();
+
+function govdeYol(w,h,x,y,r){ // stand gövdesinin şekli
+  if(S.sekil==="kemer"){const R=w/2;return `M${x} ${y+h}V${y+R}A${R} ${R} 0 0 1 ${x+w} ${y+R}V${y+h}Z`;}
+  return `M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+}
+function qrKutu(cx,cy,s,renk){ // örnek QR görünümü
+  let o=`<rect x="${cx-s/2-5}" y="${cy-s/2-5}" width="${s+10}" height="${s+10}" rx="3" fill="${renk}"/><rect x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}" fill="#fff"/>`;
+  const n=21,c=s/n;let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const finder=(i,j)=>(i<7&&j<7)||(i<7&&j>=n-7)||(i>=n-7&&j<7);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    let on;
+    if(finder(i,j)){const a=i%(n-7)<7?i%(n-7):i, b=j%(n-7)<7?j%(n-7):j;const ii=i<7?i:i-(n-7),jj=j<7?j:j-(n-7);on=(ii==0||ii==6||jj==0||jj==6)||(ii>=2&&ii<=4&&jj>=2&&jj<=4);}
+    else on=rnd()<.45;
+    if(on)o+=`<rect x="${(cx-s/2+j*c).toFixed(2)}" y="${(cy-s/2+i*c).toFixed(2)}" width="${(c+.3).toFixed(2)}" height="${(c+.3).toFixed(2)}" fill="#111"/>`;
+  }
+  return o;
+}
+
+function draw(){
+  const [W,H]=BOY[S.sekil], pad=18, x=pad, y=pad, w=W-2*pad, h=H-2*pad-34;
+  const govde=GOVDE[S.govde][1], cr=CERCEVE[S.cerRenk][1], yc=YAZI[S.yazi][1];
+  const koyu=["#17171a","#2a2522"].includes(govde);
+  const ikincil=koyu?"#e8e8e8":"#2a2a2a";
+  let s=`<defs>
+   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".35" stop-color="#c9961a"/><stop offset=".6" stop-color="#fff0a0"/><stop offset="1" stop-color="#a8780e"/></linearGradient>
+   <linearGradient id="gumus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9ea3ab"/><stop offset=".6" stop-color="#f1f1f1"/><stop offset="1" stop-color="#7d828a"/></linearGradient>
+   <filter id="gol" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".25"/></filter>
+   <clipPath id="kes"><path d="${govdeYol(w,h,x,y,10)}"/></clipPath>
+  </defs>`;
+  // ayak
+  s+=`<rect x="${x+w*.15}" y="${y+h-4}" width="${w*.7}" height="26" rx="4" fill="#fbfbfb" stroke="#ddd"/><rect x="${x+w*.1}" y="${y+h+18}" width="${w*.8}" height="12" rx="4" fill="#f4f4f4" stroke="#ddd"/>`;
+  // gövde
+  s+=`<path d="${govdeYol(w,h,x,y,10)}" fill="${govde}" stroke="${govde=='#f7f7f5'?'#ddd':'none'}" filter="url(#gol)"/>`;
+  // çerçeve
+  const t=10;
+  const halka=`<path d="${govdeYol(w,h,x,y,10)} ${govdeYol(w-2*t,h-2*t,x+t,y+t,4)}" fill="${cr}" fill-rule="evenodd" stroke="${CERCEVE[S.cerRenk][0]=='Beyaz ahşap'?'#ccc':'none'}"/>`;
+  if(S.cerceve==="tam"){
+    s+=halka;
+  } else if(S.cerceve==="kesik"||S.cerceve==="yarim"){
+    // kesik: üst ve alt parça, yanların ortasında birleşmez
+    // yarım: kesiğin aynısı, ama tek parça (seçilen: üst ya da alt)
+    const kenarBas = S.sekil==="kemer" ? y+w/2 : y;      // düz yan kenarın başladığı yer
+    const orta = (kenarBas+y+h)/2, bosluk=(y+h-kenarBas)*.26;
+    const ustRect=`<rect x="0" y="0" width="${x+w+t}" height="${orta-bosluk/2}"/>`;
+    const altRect=`<rect x="0" y="${orta+bosluk/2}" width="${x+w+t}" height="${h}"/>`;
+    const parcalar = S.cerceve==="kesik" ? ustRect+altRect : (S.yarimParca==="ust" ? ustRect : altRect);
+    s+=`<clipPath id="kesikKlip">${parcalar}</clipPath>`;
+    s+=`<g clip-path="url(#kesikKlip)">${halka}</g>`;
+  }
+  // içerik alanları (üst / orta / alt)
+  const ix=x+t+14, iw=w-2*(t+14);
+  const top0=y+(S.sekil==="kemer"?w*.28:t+12), bot0=y+h-t-12;
+  const bolum=(bot0-top0)/3;
+  const slot={ust:top0, orta:top0+bolum, alt:top0+2*bolum};
+  const icerik={ust:[],orta:[],alt:[]};
+  icerik[S.isimPos].push("isim");
+  icerik[S.ibanPos].push("iban");
+  if(S.qr){ const bos=["orta","ust","alt"].find(k=>!icerik[k].length); (bos?icerik[bos]:icerik[S.ibanPos]).unshift("qr"); }
+  const cx=x+w/2, f=FONTLAR[S.font][1];
+  const isim=S.isim||"İşletme Adı";
+  for(const k of ["ust","orta","alt"]){
+    const items=icerik[k]; if(!items.length) continue;
+    const parcaH=bolum/items.length;
+    items.forEach((it,i)=>{
+      const yy=slot[k]+parcaH*i, mid=yy+parcaH/2;
+      if(it==="isim"){
+        const fs=Math.min(parcaH*(S.alt?.34:.5), 46);
+        s+=`<text class="fit" data-w="${iw}" x="${cx}" y="${mid-(S.alt?fs*.4:0)}" text-anchor="middle" dominant-baseline="central" font-family="${f}" font-size="${fs.toFixed(1)}" fill="${yc}">${esc(isim)}</text>`;
+        if(S.alt) s+=`<text class="fit" data-w="${iw}" x="${cx}" y="${mid+fs*.55}" text-anchor="middle" dominant-baseline="central" font-family="${f}" font-size="${(fs*.62).toFixed(1)}" fill="${yc}">${esc(S.alt)}</text>`;
+      } else if(it==="iban"){
+        const fs=Math.min(parcaH*.2,15), plH=fs*2.1;
+        const shH=plH*.85, shGap=6;
+        let yb=mid+(S.banka?fs*.7:0)-(S.sahip?(shH+shGap)/2:0);
+        if(S.banka) s+=`<text x="${cx}" y="${yb-plH/2-fs*.6}" text-anchor="middle" font-family="system-ui,Arial" font-weight="700" font-size="${fs*.9}" fill="${ikincil}">${esc(S.banka)}</text>`;
+        s+=`<rect x="${ix}" y="${yb-plH/2}" width="${iw}" height="${plH}" rx="5" fill="#141414" stroke="${cr}" stroke-width="2"/>`;
+        s+=`<text class="fit" data-w="${iw-16}" x="${cx}" y="${yb}" text-anchor="middle" dominant-baseline="central" font-family="Consolas,'Courier New',monospace" font-weight="700" font-size="${fs}" fill="#fff">${fmtIban(S.iban)}</text>`;
+        if(S.sahip){
+          // hesap sahibi: İBAN gibi çerçeveli plaka içinde
+          const ad=S.sahip.toLocaleUpperCase("tr"), sfs=fs*.95;
+          const sw=Math.min(iw, ad.length*sfs*.68+32), sy=yb+plH/2+shGap;
+          s+=`<rect x="${cx-sw/2}" y="${sy}" width="${sw}" height="${shH}" rx="5" fill="#141414" stroke="${cr}" stroke-width="2"/>`;
+          s+=`<text class="fit" data-w="${sw-16}" x="${cx}" y="${sy+shH/2}" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Arial" font-weight="700" font-size="${sfs}" fill="#fff" letter-spacing=".5">${esc(ad)}</text>`;
+        }
+      } else if(it==="qr"){
+        const q=Math.min(parcaH*.78, iw*.45);
+        s+=qrKutu(cx,mid,q,cr==="url(#gold)"||cr==="url(#gumus)"?cr:"#1a1a1a");
+      }
+    });
+  }
+  const svg=$("#svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=s;
+  svg.querySelectorAll("text.fit").forEach(el=>{const m=+el.dataset.w,l=el.getComputedTextLength();if(l>m)el.setAttribute("font-size",(parseFloat(el.getAttribute("font-size"))*m/l).toFixed(1));});
+  $("#cerRenkBox").hidden=S.cerceve==="yok";
+
+  const ad={dikey:"Dikdörtgen (dikey)",yatay:"Dikdörtgen (yatay)",kemer:"Yarım daire",kare:"Kare"}[S.sekil];
+  const cad={yok:"Yok",tam:"Tam",yarim:"Yarım",kesik:"Kesik"}[S.cerceve];
+  const pos={ust:"Üst",orta:"Orta",alt:"Alt"};
+  const satir=[["Şekil",ad],["Gövde",GOVDE[S.govde][0]],["Çerçeve",cad+(S.cerceve==="yarim"?(S.yarimParca==="ust"?" (sadece üst)":" (sadece alt)"):"")+(S.cerceve!=="yok"?" – "+CERCEVE[S.cerRenk][0]:"")],
+    ["İşletme adı",S.isim||"-"],["Alt satır",S.alt||"-"],["İsim konumu",pos[S.isimPos]],["Font",FONTLAR[S.font][0]],["Yazı rengi",YAZI[S.yazi][0]],
+    ["Banka",S.banka||"-"],["Hesap sahibi",S.sahip||"-"],["İBAN",S.iban?fmtIban(S.iban):"-"],["İBAN konumu",pos[S.ibanPos]],["QR kod",S.qr?"Var":"Yok"]];
+  if(FIYAT!=null) satir.push(["Fiyat","₺"+FIYAT]);
+  $("#send").href="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent("Merhaba, Boyut Lazer'den İBAN standı siparişi vermek istiyorum.\n\n"+satir.map(r=>"• "+r[0]+": "+r[1]).join("\n"));
+  $("#tot").textContent=FIYAT!=null?"₺"+FIYAT:"Fiyat için yazın";
+}
+$("#ozel").href="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent("Merhaba, işletmem için bana özel bir İBAN standı tasarımı istiyorum.");
+draw();
+document.fonts&&document.fonts.ready.then(draw);
+</script>
+<script src="karsilama.js"></script>
+<script src="kurulum.js"></script>
+</body>
+</html>
