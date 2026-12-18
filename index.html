@@ -29,18 +29,7 @@
   nav a{margin-left:20px;color:var(--mut);font-size:.95rem}
   nav a:hover{color:var(--acc)}
   nav{display:flex;align-items:center}
-  .tasKap{position:relative}
-  .tasBtn{font:inherit;font-size:.82rem;font-weight:800;letter-spacing:.06em;color:#fff;background:rgba(255,196,40,.08);border:2px solid var(--acc);border-radius:10px;padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .2s}
-  .tasBtn:hover,.tasBtn[aria-expanded="true"]{background:rgba(255,196,40,.2)}
-  .tasMenu{position:absolute;right:0;top:calc(100% + 10px);width:310px;background:#14161c;border:1px solid rgba(255,196,40,.35);border-radius:16px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:30;animation:tasAc .2s ease}
   @keyframes tasAc{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-  .tasMenu a{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:12px;color:var(--txt);white-space:normal}
-  .tasMenu a+a{margin-top:4px}
-  .tasMenu a:hover,.tasMenu a:focus-visible{background:rgba(255,196,40,.1);color:var(--txt)}
-  .tasE{font-size:1.5rem;width:44px;height:44px;flex:none;display:grid;place-items:center;background:#0e1015;border:1px solid var(--line);border-radius:12px}
-  .tasMenu b{display:block;font-size:.95rem;color:#fff}
-  .tasMenu small{display:block;font-size:.78rem;color:var(--mut);margin-top:2px}
-  .tasOk{margin-left:auto;color:var(--acc);font-size:1.4rem;font-weight:700}
   .btn{display:inline-block;background:var(--acc);color:#111;font-weight:800;padding:14px 26px;border-radius:12px;transition:transform .15s}
   .btn:hover{transform:translateY(-2px)}
   .btn.alt{background:transparent;color:var(--txt);border:1px solid var(--line)}
@@ -111,21 +100,14 @@
   .prod .ph b{font-size:2.4rem;opacity:.5}
   .lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
   .lb img{max-width:100%;max-height:100%;border-radius:10px}
-  .lb span{position:absolute;top:14px;right:16px;color:#fff;font-size:1rem;font-weight:800;background:rgba(255,255,255,.15);padding:8px 14px;border-radius:99px}
+  .lb .kapat{position:absolute;top:14px;right:16px;color:#fff;font-size:1rem;font-weight:800;background:rgba(255,255,255,.15);padding:8px 14px;border-radius:99px}
   .fiyat{color:var(--acc);font-weight:900;font-size:1.15rem}
   .fiyat.yok{color:var(--mut);font-weight:600;font-size:.9rem}
   .not{background:#3a1d0b;color:#ffb37a;border:1px solid #6b3410;border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:700;align-self:flex-start}
-  .okIsaret{display:none;color:var(--acc);margin:-16px 0 14px}
+  .okIsaret{display:none;align-items:center;gap:10px;color:var(--acc);margin:-16px 0 14px;font-weight:800;font-size:.9rem}
   .okIsaret svg{width:56px;height:22px;display:block;animation:okKay 1.4s ease-in-out infinite}
   @keyframes okKay{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
-  @media(max-width:560px){.okIsaret{display:block}}
-  .kurSerit{display:flex;align-items:center;gap:12px;margin:0 auto 22px;max-width:520px;text-align:left;background:rgba(20,22,28,.88);border:1px solid rgba(255,196,40,.45);border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
-  .kurSerit[hidden]{display:none}
-  .kurSerit img{border-radius:50%;flex:none}
-  .kurSerit span{flex:1;min-width:0;line-height:1.25}
-  .kurSerit b{display:block;font-size:.95rem;color:#fff}
-  .kurSerit small{display:block;font-size:.78rem;color:var(--mut);margin-top:2px}
-  #kurBtn{flex:none;font:inherit;font-weight:800;font-size:.9rem;padding:11px 14px;border:0;border-radius:12px;background:var(--acc);color:#111;cursor:pointer;min-height:44px}
+  @media(max-width:560px){.okIsaret{display:flex}}
   @media(min-width:900px){.kurSerit{margin-left:0}}
   .heroimg{display:block;position:relative;border-radius:20px;border:1px solid var(--line);width:100%;aspect-ratio:4/5;max-height:70vh;overflow:hidden;background:#14161c;margin-top:28px}
   .heroimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity 1s ease}
@@ -146,31 +128,53 @@
     .logo{white-space:nowrap;font-size:1rem}
     nav{white-space:nowrap}
     nav a{margin-left:10px;font-size:.8rem}
-    nav>a{display:none}
-    .tasBtn{font-size:.78rem;padding:7px 12px}
-    .tasMenu{position:fixed;left:12px;right:12px;top:62px;width:auto}
-    .hero{padding:22px 20px 40px}
+    nav>a:not(.igBtn){display:none}
+        .hero{padding:22px 20px 40px}
     .btns .btn{width:100%}
     section{padding:40px 0}
     .wa{left:18px;right:18px;text-align:center}
     body{padding-bottom:80px}
   }
+  /* satın al */
+  .gal .ft{position:relative}
+  .gal .ft .buyut{border:0;padding:0;background:none;width:100%;height:100%;cursor:zoom-in;display:block}
+  .gal .ft .al{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:var(--acc);color:#111;font:inherit;font-weight:800;font-size:.74rem;padding:7px 10px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.45);min-height:32px}
+  .gal .ft .al:hover{filter:brightness(1.08)}
+  .lb{flex-direction:column}
+  .lb img{max-height:calc(100% - 90px)}
+  .lbAlt{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;justify-content:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 35%);cursor:default}
+  .lbAlt b{color:#fff;font-size:.95rem;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #lbAl{border:0;border-radius:14px;background:var(--acc);color:#111;font:inherit;font-weight:900;font-size:1rem;padding:13px 22px;cursor:pointer;min-height:48px}
+  .alP{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.8);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .alP[hidden]{display:none}
+  .alK{width:100%;max-width:440px;background:#14161c;border:1px solid rgba(255,196,40,.4);border-radius:20px;padding:16px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+  .alK img{width:84px;height:105px;object-fit:cover;border-radius:10px}
+  .alB small{display:block;color:var(--mut);font-size:.75rem}.alB b{display:block;color:#fff;font-size:1rem;line-height:1.3}.alB span{color:var(--acc);font-weight:800;font-size:.9rem}
+  .alT{grid-column:1/-1;color:var(--mut);font-size:.85rem;margin-top:2px}
+  .alW{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#25d366;color:#fff;font-weight:800}
+  .alX{grid-column:1/-1;border:0;background:none;color:var(--mut);font:inherit;padding:8px;cursor:pointer}
+  @media(min-width:600px){.alP{align-items:center}}
+  /* üst menü: indir simgesi ve Instagram */
+  .logoKap{display:flex;align-items:center;gap:8px}
+  .indir{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:0;background:none;cursor:default;padding:0;flex:none}
+  .indir img{width:42px;height:42px;border-radius:50%;display:block}
+  .indirOk{display:none;position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#111;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #0b0c10}
+  .indir.on{cursor:pointer}.indir.on .indirOk{display:block}
+  .igBtn svg{width:20px;height:20px;display:block}
+  .igBtn{display:flex;align-items:center;justify-content:center;width:38px;height:36px;margin-left:8px;border-radius:10px;color:#fff;background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4);flex:none}
+  nav .igBtn{margin-left:8px;color:#fff}
+  @media(max-width:560px){.logo{font-size:1rem}.igBtn{width:36px;height:36px}.indir,.indir img{width:38px;height:38px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a href="#" class="logo">BOYUT LAZER</a>
-  <nav><span class="tasKap"><button class="tasBtn" id="tasBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tasMenu">KENDİN TASARLA</button><div class="tasMenu" id="tasMenu" hidden><a href="tasarla.html"><span class="tasE">🚗</span><span><b>Plakalığını Kendin Tasarla</b><small>Model, yazı, font, renk, logo</small></span><span class="tasOk">›</span></a><a href="iban.html"><span class="tasE">🏦</span><span><b>İBANlığını Kendin Tasarla</b><small>Şekil, çerçeve, işletme adı, İBAN</small></span><span class="tasOk">›</span></a></div></span><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl Sipariş</a><a href="#iletisim" class="keep">İletişim</a></nav>
+  <span class="logoKap"><button type="button" class="indir" id="indirBtn" title="Boyut Lazer'i telefonuna indir" aria-label="Boyut Lazer'i telefonuna indir"><img src="gorseller/simge/simge-192.png" alt="" width="40" height="40"><span class="indirOk" aria-hidden="true">⬇</span></button><a href="#" class="logo">BOYUT LAZER</a></span>
+  <nav><a class="igBtn" href="https://instagram.com/boyutlazer02" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram: @boyutlazer02"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></svg></a><a href="#urunler">Ürünler</a><a href="#nasil">Nasıl Sipariş</a><a href="#iletisim" class="keep">İletişim</a></nav>
 </div></header>
 
 <main>
 <div class="wrap hero">
   <div>
-  <div id="uygulama" class="kurSerit" hidden>
-    <img src="gorseller/simge/simge-192.png" alt="" width="44" height="44">
-    <span><b>Boyut Lazer'i telefonuna ekle</b><small>Tek dokunuşla aç, uygulama gibi kullan</small></span>
-    <button id="kurBtn" type="button">📲 Ekle</button>
-  </div>
   <h1>Hayalindeki ürünü <span>lazerle</span> hayata geçirelim</h1>
   <p>Kâhta'da kişiye özel plakalık, RGB ışıklı tabela, İBANlık, kapı süsü ve ahşap kutular. Tasarım bizden, sipariş tek mesaj uzağınızda.</p>
   <div class="btns">
@@ -185,7 +189,7 @@
 <section id="urunler"><div class="wrap">
   <h2>Ürünlerimiz</h2>
   <p class="sub">Bir bölüme dokun, o bölümün ürünleri açılsın.</p>
-  <div class="okIsaret" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M62 12H6M16 3 5 12l11 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="okIsaret" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M62 12H6M16 3 5 12l11 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Daha fazla ürün için sola kaydır</span></div>
   <div class="cats" id="cats"></div>
   <h3 class="catTitle" id="catTitle" hidden></h3>
   <div class="prods" id="prods" hidden></div>
@@ -204,16 +208,25 @@
 <section id="iletisim"><div class="wrap">
   <div class="contact">
     <h2>Sipariş ve Bilgi</h2>
-    <p>Boyut Lazer Atölyesi • Kâhta / Adıyaman<br><a href="tel:+905374316811" style="color:var(--acc);font-weight:700">0537 431 68 11</a> • @boyutlazer02</p>
+    <p>Boyut Lazer Atölyesi • Kâhta / Adıyaman<br><a href="tel:+905374316811" style="color:var(--acc);font-weight:700">0537 431 68 11</a> • <a href="tel:+905462225220" style="color:var(--acc);font-weight:700">0546 222 52 20</a><br>Instagram: @boyutlazer02</p>
     <div class="btns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <a class="btn wa-link" href="#">WhatsApp</a>
+      <a class="btn wa-link" href="#">WhatsApp · 0537 431 68 11</a>
+      <a class="btn wa-link2" href="#">WhatsApp · 0546 222 52 20</a>
       <a class="btn alt" id="ig" href="#">Instagram</a>
     </div>
   </div>
 </div></section>
 </main>
 
-<div class="lb" id="lb" hidden><img alt="Büyük fotoğraf"><span>✕ Kapat</span></div>
+<div class="lb" id="lb" hidden><img alt="Büyük fotoğraf"><span class="kapat">✕ Kapat</span><div class="lbAlt"><b id="lbAd"></b><button type="button" id="lbAl">🛒 Satın Al</button></div></div>
+<div class="alP" id="alP" hidden><div class="alK" role="dialog" aria-modal="true" aria-labelledby="alAd">
+  <img id="alImg" alt="">
+  <div class="alB"><small>Satın almak istediğin ürün</small><b id="alAd"></b><span id="alFiyat"></span></div>
+  <p class="alT">Siparişini WhatsApp'tan gönder, ürünün görseli mesaja eklenir:</p>
+  <a class="alW" id="alW1" href="#">💬 WhatsApp · 0537 431 68 11</a>
+  <a class="alW" id="alW2" href="#">💬 WhatsApp · 0546 222 52 20</a>
+  <button type="button" class="alX" id="alX">Vazgeç</button>
+</div></div>
 
 <footer>© Boyut Lazer Atölyesi • Kâhta</footer>
 <a class="wa wa-link" href="#">WhatsApp</a>
@@ -221,12 +234,14 @@
 <script>
   // BURAYI DOLDUR: numara 90 ile başlayıp boşluksuz yazılır, örn. "905xxxxxxxxx"
   const WHATSAPP_NO = "905374316811";
+  const WHATSAPP_NO_2 = "905462225220";
   const INSTAGRAM_KULLANICI = "boyutlazer02";
   const mesaj = encodeURIComponent("Merhaba, Boyut Lazer'den sipariş/bilgi almak istiyorum.");
   document.querySelectorAll(".wa-link").forEach(a=>{
     if(WHATSAPP_NO){a.href="https://wa.me/"+WHATSAPP_NO+"?text="+mesaj;a.target="_blank";a.rel="noopener"}
     else{a.addEventListener("click",e=>{e.preventDefault();alert("WhatsApp numarası henüz eklenmedi.")})}
   });
+  document.querySelectorAll(".wa-link2").forEach(a=>{a.href="https://wa.me/"+WHATSAPP_NO_2+"?text="+mesaj;a.target="_blank";a.rel="noopener"});
   const ig=document.getElementById("ig");
   if(INSTAGRAM_KULLANICI){ig.href="https://instagram.com/"+INSTAGRAM_KULLANICI;ig.target="_blank";ig.rel="noopener"}
   else{ig.addEventListener("click",e=>{e.preventDefault();alert("Instagram adresi henüz eklenmedi.")})}
@@ -234,19 +249,22 @@
   /* ===== ÜRÜN KATALOĞU (görsel eklemek için img alanına dosya yolunu yaz) ===== */
   /* ===== ÜRÜN BÖLÜMLERİ: ad, açıklama, fiyat, fotoğraflar (img listesine dosya yolu ekle) ===== */
   const BOLUMLER = [
-    {"ad": "RGB Aydınlatmalı Tabela", "e": "💡", "acik": "Kişiye özel, işletmelere özel ve oyuncular için RGB aydınlatmalı tabelalar. İsminize, logonuza ya da fikrinize göre tasarlanır.", "fiyat": "₺1.500 – ₺4.000", "img": ["gorseller/urunler/rgb-kisiye-1.jpg", "gorseller/urunler/rgb-kisiye-2.jpg", "gorseller/urunler/rgb-kisiye-3.jpg", "gorseller/urunler/rgb-kisiye-4.jpg", "gorseller/urunler/rgb-kisiye-5.jpg", "gorseller/urunler/rgb-kisiye-6.jpg", "gorseller/urunler/rgb-isletme-1.jpg", "gorseller/urunler/rgb-isletme-2.jpg", "gorseller/urunler/rgb-isletme-3.jpg", "gorseller/urunler/rgb-isletme-4.jpg", "gorseller/urunler/rgb-isletme-5.jpg", "gorseller/urunler/rgb-isletme-6.jpg", "gorseller/urunler/rgb-oyuncu-1.jpg", "gorseller/urunler/rgb-oyuncu-2.jpg", "gorseller/urunler/rgb-oyuncu-3.jpg"]},
-    {"ad": "Plakalık", "e": "🚗", "acik": "Kişiye özel plakalık. Modelini, yazını, rengini ve araç logonu seçebilirsin.", "fiyat": "₺600 – ₺1.500", "tasarla": "tasarla.html", "img": ["gorseller/urunler/plakalik-1.jpg", "gorseller/urunler/plakalik-2.jpg", "gorseller/urunler/plakalik-3.jpg", "gorseller/urunler/plakalik-4.jpg"]},
-    {"ad": "Plaka Kapama", "e": "🔲", "acik": "İsme veya takıma özel plaka kapama.", "fiyat": "₺800 – ₺1.000", "img": ["gorseller/urunler/plaka-kapama-1.jpg", "gorseller/urunler/plaka-kapama-2.jpg", "gorseller/urunler/plaka-kapama-3.jpg", "gorseller/urunler/plaka-kapama-4.jpg", "gorseller/urunler/plaka-kapama-5.jpg"]},
-    {"ad": "İBANlık", "e": "🏦", "acik": "İşletmenize özel İBAN standları: ahşap yarım daire, özel formlu tasarımlar ve çay ocağı, baklavacı, çiğ köfteci, kuruyemişçi gibi sektöre özel modeller. QR kod eklenebilir.", "fiyat": "İletişime geçin", "tasarla": "iban.html", "img": ["gorseller/urunler/iban-tasarla-1.jpg", "gorseller/urunler/iban-yarimdaire-1.jpg", "gorseller/urunler/iban-ozel-1.jpg"]},
+    {"ad": "RGB Aydınlatmalı Tabela", "e": "💡", "acik": "Kişiye özel, işletmelere özel ve oyuncular için RGB aydınlatmalı tabelalar. İsminize, logonuza ya da fikrinize göre tasarlanır.", "fiyat": "₺1.500 – ₺4.000", "img": ["gorseller/urunler/rgb-kisiye-3.jpg|Işıklı Tabela – 1. Katman", "gorseller/urunler/rgb-kisiye-7.jpg|Işıklı Tabela – 2. Katman", "gorseller/urunler/rgb-kisiye-4.jpg|Işıklı Tabela – 3. Katman", "gorseller/urunler/rgb-kisiye-1.jpg", "gorseller/urunler/rgb-kisiye-5.jpg", "gorseller/urunler/rgb-kisiye-8.jpg|Kalpli RGB İsimlik", "gorseller/urunler/rgb-isletme-1.jpg", "gorseller/urunler/rgb-isletme-2.jpg", "gorseller/urunler/rgb-isletme-3.jpg", "gorseller/urunler/rgb-isletme-4.jpg", "gorseller/urunler/rgb-isletme-5.jpg", "gorseller/urunler/rgb-isletme-6.jpg", "gorseller/urunler/rgb-isletme-8.jpg|Orhan Egzoz RGB Tabela", "gorseller/urunler/rgb-isletme-9.jpg|Saray Oto Garaj RGB Tabela", "gorseller/urunler/rgb-isletme-10.jpg|Orhan Egzoz RGB Tabela", "gorseller/urunler/rgb-isletme-11.jpg|Saray Oto Garaj RGB Tabela", "gorseller/urunler/rgb-isletme-12.jpg|Saray Oto Garaj RGB Tabela", "gorseller/urunler/rgb-isletme-13.jpg|Saray Oto Garaj RGB Tabela", "gorseller/urunler/rgb-isletme-14.jpg|Saray Oto Garaj RGB Tabela", "gorseller/urunler/rgb-isletme-15.jpg|Saray Oto Garaj Tabela", "gorseller/urunler/rgb-isletme-16.jpg|Saray Oto Garaj Tabela", "gorseller/urunler/rgb-isletme-17.jpg|Altın Logo Tabela", "gorseller/urunler/rgb-oyuncu-1.jpg", "gorseller/urunler/rgb-oyuncu-2.jpg", "gorseller/urunler/rgb-oyuncu-3.jpg", "gorseller/urunler/rgb-oyuncu-4.jpg|GTA Işıklı Logo Tabela"]},
+    {"ad": "Plakalık", "e": "🚗", "acik": "Kişiye özel plakalık. Modelini, yazını, rengini ve araç logonu seçebilirsin.", "fiyat": "₺600 – ₺1.500", "tasarla": "tasarla.html", "img": ["gorseller/urunler/plakalik-4.jpg|Kabartmalı Plakalık – Katmanlar", "gorseller/urunler/plakalik-1.jpg", "gorseller/urunler/plakalik-2.jpg", "gorseller/urunler/plakalik-3.jpg", "gorseller/urunler/plakalik-5.jpg|Kişiye Özel Plakalık", "gorseller/urunler/plakalik-6.jpg|Logolu İsimli Plakalık", "gorseller/urunler/plakalik-7.jpg|Turuncu Zeminli Plakalık", "gorseller/urunler/plakalik-8.jpg|Altın Aynalı İsimli Plakalık", "gorseller/urunler/plakalik-9.jpg|Altın Yazı Plakalık", "gorseller/urunler/plakalik-10.jpg|Bakır Aynalı İsimli Plakalık", "gorseller/urunler/plakalik-11.jpg|Beyaz İsimli Plakalık", "gorseller/urunler/plakalik-12.jpg|Ford Logolu İsimli Plakalık", "gorseller/urunler/plakalik-13.jpg|Gold Çizgi Plakalık", "gorseller/urunler/plakalik-14.jpg|Gümüş Aynalı İsimli Plakalık", "gorseller/urunler/plakalik-15.jpg|Kırmızı Logolu Plakalık", "gorseller/urunler/plakalik-16.jpg|Kırmızı Panel Plakalık", "gorseller/urunler/plakalik-17.jpg|Kurt Başlı İsimli Plakalık", "gorseller/urunler/plakalik-18.jpg|Opel Logolu İsimli Plakalık", "gorseller/urunler/plakalik-19.jpg|Sarı Logo Plakalık", "gorseller/urunler/plakalik-20.jpg|VW Logolu İsimli Plakalık"]},
+    {"ad": "Plaka Kapama", "e": "🔲", "acik": "İsme veya takıma özel plaka kapama.", "fiyat": "₺800 – ₺1.000", "img": ["gorseller/urunler/plaka-kapama-4.jpg", "gorseller/urunler/plaka-kapama-5.jpg", "gorseller/urunler/plaka-kapama-6.jpg|Sarı İsimli Plaka Kapama", "gorseller/urunler/plaka-kapama-7.jpg|Kanatlı Taçlı Plaka Kapama"]},
+    {"ad": "İBANlık", "e": "🏦", "acik": "İşletmenize özel İBAN standları: ahşap yarım daire, özel formlu tasarımlar ve çay ocağı, baklavacı, çiğ köfteci, kuruyemişçi gibi sektöre özel modeller. QR kod eklenebilir.", "fiyat": "İletişime geçin", "tasarla": "iban.html", "img": ["gorseller/urunler/iban-tasarla-1.jpg", "gorseller/urunler/iban-yarimdaire-1.jpg", "gorseller/urunler/iban-ozel-1.jpg", "gorseller/urunler/iban-sektor-1.jpg|Baklavacı İBAN Standı", "gorseller/urunler/iban-sektor-2.jpg|Çay Ocağı İBAN Standı", "gorseller/urunler/iban-sektor-3.jpg|Dönerci İBAN Standı", "gorseller/urunler/iban-sektor-4.jpg|Teknoloji Mağazası İBAN Standı", "gorseller/urunler/iban-sektor-5.jpg|Spor Giyim İBAN Standı", "gorseller/urunler/iban-sektor-6.jpg|Butik İBAN Standı", "gorseller/urunler/iban-sektor-7.jpg|İletişim Mağazası İBAN Standı", "gorseller/urunler/iban-sektor-8.jpg|Çiğ Köfteci İBAN Standı", "gorseller/urunler/iban-sektor-9.jpg|Kuruyemişçi İBAN Standı"]},
     {"ad": "İşletme Kapı Süsü", "e": "🏪", "acik": "İşletmenize özel, çift taraflı açık–kapalı kapı tabelası.", "fiyat": "₺600", "img": ["gorseller/urunler/isletme-kapi-1.jpg"]},
-    {"ad": "Ailenize Özel Kapı Süsü", "e": "🏠", "acik": "Aile isimlerinize özel \"Hoş geldiniz\" kapı süsü.", "fiyat": "₺600", "img": ["gorseller/urunler/aile-kapi-1.jpg"]},
-    {"ad": "Araç İçi Süs", "e": "✨", "acik": "Dikiz aynası için isimli, takımlı veya figürlü kişiye özel araç süsü.", "fiyat": "₺300 – ₺500", "img": ["gorseller/urunler/arac-susu-1.jpg", "gorseller/urunler/arac-susu-2.jpg", "gorseller/urunler/arac-susu-3.jpg", "gorseller/urunler/arac-susu-4.jpg", "gorseller/urunler/arac-susu-5.jpg", "gorseller/urunler/arac-susu-6.jpg", "gorseller/urunler/arac-susu-7.jpg"]},
+    {"ad": "Ailenize Özel Kapı Süsü", "e": "🏠", "acik": "Aile isimlerinize özel \"Hoş geldiniz\" kapı süsü.", "fiyat": "₺600", "img": ["gorseller/urunler/aile-kapi-1.jpg", "gorseller/urunler/aile-kapi-2.jpg|Hoş Geldiniz Kapı Süsü"]},
+    {"ad": "Araç İçi Süs", "e": "✨", "acik": "Dikiz aynası için isimli, takımlı veya figürlü kişiye özel araç süsü.", "fiyat": "₺300 – ₺500", "img": ["gorseller/urunler/arac-susu-1.jpg", "gorseller/urunler/arac-susu-2.jpg", "gorseller/urunler/arac-susu-3.jpg", "gorseller/urunler/arac-susu-4.jpg", "gorseller/urunler/arac-susu-5.jpg", "gorseller/urunler/arac-susu-6.jpg", "gorseller/urunler/arac-susu-7.jpg", "gorseller/urunler/arac-susu-8.jpg|Bozkurt Araç Süsü", "gorseller/urunler/arac-susu-9.jpg|Bozkurt Ay Yıldız Araç Süsü"]},
+    {"ad": "Araç Logoları", "e": "🚘", "acik": "Aracınızın markasına özel aynalı pleksi logo. Sevdiğiniz markayı yazın, size özel tasarlayalım.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/arac-logo-1.jpg|Honda Pleksi Logo"]},
     {"ad": "Advent Calendar Kutu Harfler", "e": "🎄", "acik": "Yılbaşına geri sayım için ahşap kutu harf. 30 cm yükseklik, 7 renk seçeneği.", "fiyat": "₺1.000 / adet", "img": ["gorseller/urunler/advent-1.jpg"], "not": "Toplu alımlarda %30 indirim"},
-    {"ad": "Promosyon Ahşap Kutular", "e": "🎁", "acik": "Firmanıza özel tasarım promosyon ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/promosyon-kutu-1.jpg", "gorseller/urunler/promosyon-kutu-3.jpg"]},
-    {"ad": "Yöresel Ahşap Kutu", "e": "📦", "acik": "Kişiye ve işletmeye özel, kapaklı ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/yoresel-kutu-1.jpg", "gorseller/urunler/yoresel-kutu-2.jpg", "gorseller/urunler/yoresel-kutu-3.jpg"]}
+    {"ad": "Promosyon Ahşap Kutular", "e": "🎁", "acik": "Firmanıza özel tasarım promosyon ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/promosyon-kutu-1.jpg", "gorseller/urunler/promosyon-kutu-3.jpg", "gorseller/urunler/promosyon-kutu-4.jpg|Kurumsal Hediye Seti"]},
+    {"ad": "Yöresel Ahşap Kutu", "e": "📦", "acik": "Kişiye ve işletmeye özel, kapaklı ahşap kutu.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/yoresel-kutu-1.jpg", "gorseller/urunler/yoresel-kutu-4.jpg|Adıyaman Hediyelik Kutu", "gorseller/urunler/yoresel-kutu-5.jpg|Adıyaman Ahşap Kapak", "gorseller/urunler/yoresel-kutu-6.jpg|Yöresel Ürün Kutusu", "gorseller/urunler/yoresel-kutu-7.jpg|Altın Desenli Hatıra Kutusu"]},
+    {"ad": "Restoran Peçetelik", "e": "🍽️", "acik": "Restoran, kafe ve döner salonları için numaralı, logolu ahşap peçetelik.", "fiyat": "İletişime geçin", "img": ["gorseller/urunler/pecetelik-1.jpg|Numaralı Ahşap Peçetelik"]}
   ];
 
   const kat=document.getElementById("cats"), prods=document.getElementById("prods"), baslik=document.getElementById("catTitle");
+  const foto=(g,b)=>{const [src,ad]=String(g).split("|");return [src,ad||b.ad]};
   const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   kat.innerHTML=BOLUMLER.map((b,i)=>`<button data-i="${i}"><span class="e">${b.e}</span>${esc(b.ad)}</button>`).join("");
   function goster(i){
@@ -256,7 +274,7 @@
     const fiyat=b.fiyat?`<div class="fiyat">${esc(b.fiyat)}</div>`:`<div class="fiyat yok">Fiyat için yazın</div>`;
     const not=b.not?`<div class="not">🔥 ${esc(b.not)}</div>`:"";
     const gal=b.img&&b.img.length
-      ? `<div class="gal">${b.img.map((src,k)=>`<button class="ft" data-src="${esc(src)}" aria-label="${esc(b.ad)} fotoğraf ${k+1}"><img src="${esc(src)}" alt="${esc(b.ad)} ${k+1}" loading="lazy"></button>`).join("")}</div>`
+      ? `<div class="gal">${b.img.map((g,k)=>{const [src,ad]=foto(g,b);return `<div class="ft"><button class="buyut" data-i="${i}" data-k="${k}" aria-label="${esc(ad)} fotoğrafını büyüt"><img src="${esc(src)}" alt="${esc(ad)}" loading="lazy"></button><button class="al" data-i="${i}" data-k="${k}">🛒 Satın Al</button></div>`}).join("")}</div>`
       : `<div class="ph"><b>📷</b>Görsel yakında</div>`;
     prods.innerHTML=`<div class="panel"><div class="body">${fiyat}${not}<p>${esc(b.acik)}</p><div class="act">${b.tasarla?`<a class="t" href="${b.tasarla}">Kendin Tasarla</a>`:""}<a class="w" href="${wa}" target="_blank" rel="noopener">WhatsApp'tan Sor</a></div></div>${gal}</div>`;
     prods.hidden=false; baslik.hidden=false;
@@ -273,7 +291,7 @@
   (function(){
     const kutu=document.getElementById("heroShow"); if(!kutu) return;
     const liste=[]; const enUzun=Math.max(...BOLUMLER.map(b=>b.img.length));
-    for(let k=0;k<enUzun;k++) BOLUMLER.forEach(b=>{ if(b.img[k]) liste.push(b.img[k]); }); // bölümler sırayla karışık gelsin
+    for(let k=0;k<enUzun;k++) BOLUMLER.forEach(b=>{ if(b.img[k]) liste.push(foto(b.img[k],b)[0]); }); // bölümler sırayla karışık gelsin
     if(matchMedia("(prefers-reduced-motion: reduce)").matches || liste.length<2) return;
     const [a,b]=kutu.querySelectorAll("img"); let gorunen=a, sira=0;
     const sonraki=()=>{
@@ -283,18 +301,42 @@
     setInterval(()=>{ if(!document.hidden && getComputedStyle(kutu).display!=="none") sonraki(); }, 3500);
   })();
 
-  // üst menü: KENDİN TASARLA açılır seçenekleri
-  (function(){
-    const btn=document.getElementById("tasBtn"), men=document.getElementById("tasMenu");
-    const ac=v=>{ men.hidden=!v; btn.setAttribute("aria-expanded",v); };
-    btn.addEventListener("click",e=>{ e.stopPropagation(); ac(men.hidden); });
-    document.addEventListener("click",e=>{ if(!men.hidden && !men.contains(e.target)) ac(false); });
-    document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !men.hidden){ ac(false); btn.focus(); } });
-  })();
-  const lb=document.getElementById("lb");
-  prods.addEventListener("click",e=>{const f=e.target.closest(".ft"); if(!f) return; lb.querySelector("img").src=f.dataset.src; lb.hidden=false; document.body.style.overflow="hidden";});
-  lb.addEventListener("click",()=>{lb.hidden=true; document.body.style.overflow="";});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lb.hidden) lb.click();});
+  // büyütme ve SATIN AL
+  const lb=document.getElementById("lb"), alP=document.getElementById("alP"); let secili=null;
+  const SITE="https://boyutlazer.tr/";
+  function satinAl(i,k){
+    const b=BOLUMLER[i], [src,ad]=foto(b.img[k],b);
+    const fiyat=b.fiyat||"";
+    const msg="Merhabalar, Boyut Lazer sitesinden bu ürünü satın almak istiyorum:\n\n• Ürün: "+ad+(ad!==b.ad?" ("+b.ad+")":"")+(fiyat?"\n• Fiyat: "+fiyat:"")+"\n• Ürünün görseli: "+SITE+src;
+    document.getElementById("alImg").src=src; document.getElementById("alAd").textContent=ad;
+    document.getElementById("alFiyat").textContent=fiyat;
+    document.getElementById("alW1").href="https://wa.me/"+WHATSAPP_NO+"?text="+encodeURIComponent(msg);
+    document.getElementById("alW2").href="https://wa.me/"+WHATSAPP_NO_2+"?text="+encodeURIComponent(msg);
+    alP.hidden=false; document.body.style.overflow="hidden";
+  }
+  const kapatAl=()=>{alP.hidden=true; if(lb.hidden) document.body.style.overflow="";};
+  prods.addEventListener("click",e=>{
+    const al=e.target.closest(".al"); if(al){ satinAl(+al.dataset.i,+al.dataset.k); return; }
+    const f=e.target.closest(".buyut"); if(!f) return;
+    const b=BOLUMLER[+f.dataset.i], [src,ad]=foto(b.img[+f.dataset.k],b);
+    secili=[+f.dataset.i,+f.dataset.k]; lb.querySelector("img").src=src; document.getElementById("lbAd").textContent=ad;
+    lb.hidden=false; document.body.style.overflow="hidden";
+  });
+  lb.addEventListener("click",e=>{
+    if(e.target.closest("#lbAl")){ satinAl(...secili); return; }
+    if(e.target.closest(".lbAlt")) return;
+    lb.hidden=true; document.body.style.overflow="";
+  });
+  // büyük resim açıkken parmakla sola (veya sağa) kaydırınca kapansın
+  let dokX=null, dokY=null;
+  lb.addEventListener("touchstart",e=>{ if(e.target.closest(".lbAlt")) return; dokX=e.touches[0].clientX; dokY=e.touches[0].clientY; },{passive:true});
+  lb.addEventListener("touchend",e=>{
+    if(dokX===null) return;
+    const dx=e.changedTouches[0].clientX-dokX, dy=e.changedTouches[0].clientY-dokY; dokX=null;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ lb.hidden=true; document.body.style.overflow=""; }
+  });
+  alP.addEventListener("click",e=>{ if(e.target===alP||e.target.id==="alX") kapatAl(); });
+  document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!alP.hidden) kapatAl(); else if(!lb.hidden) lb.click(); });
 </script>
 <script src="karsilama.js"></script>
 <script src="baglanti.js"></script>

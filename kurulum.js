@@ -1,4 +1,4 @@
-/* Boyut Lazer — "Ana ekrana ekle" (uygulama gibi kurma).
+/* Boyut Lazer — "Ana ekrana ekle" (uygulama gibi kurma). Sol üstteki indir simgesi (#indirBtn) ile açılır.
    Android/Chrome: tarayıcının kendi kurulum penceresini açar.
    iPhone/Safari: Paylaş → Ana Ekrana Ekle adımlarını gösterir. */
 (function () {
@@ -12,7 +12,7 @@
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bekleyen = e; });
   window.addEventListener("appinstalled", function () { gizle(); });
 
-  function gizle() { var b = document.getElementById("uygulama"); if (b) b.hidden = true; }
+  function gizle() { var b = document.getElementById("indirBtn"); if (b) b.classList.remove("on"); }
 
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -32,9 +32,9 @@
   }
 
   function kur() {
-    var bolum = document.getElementById("uygulama"), btn = document.getElementById("kurBtn");
-    if (!bolum || !btn || kurulu) return;
-    bolum.hidden = false;
+    var btn = document.getElementById("indirBtn");
+    if (!btn || kurulu) return;
+    btn.classList.add("on");
     btn.addEventListener("click", function () {
       if (bekleyen) {
         bekleyen.prompt();
