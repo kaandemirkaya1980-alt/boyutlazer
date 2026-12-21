@@ -45,12 +45,12 @@ const tarih = t => new Date(t).toLocaleString("tr-TR", { dateStyle: "short", tim
 const siparisNo = s => s.no.slice(0, 6).toUpperCase();
 
 const DURUMLAR = {
-  onay:    { ad: "Onay bekliyor",        renk: "#9aa0ac" },
+  onay:    { ad: "Onay bekleniyor",        renk: "#9aa0ac" },
   odeme:   { ad: "Ödeme bekleniyor",       renk: "#ff9f43" },
   uretim:  { ad: "Üretimde",             renk: "#4ea8ff" },
   kalan:   { ad: "Kalan ödeme bekliyor", renk: "#ff6b6b" },
   teslim:  { ad: "Teslim edildi",        renk: "#3ecf7a" },
-  iptal:   { ad: "İptal",                renk: "#666" }
+  iptal:   { ad: "İptal edildi",                renk: "#666" }
 };
 
 const sartlar = s => [

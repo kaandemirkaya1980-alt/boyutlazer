@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Boyut Lazer – Sipariş Paneli</title>
-<link rel="stylesheet" href="siparis.css?v=4">
+<link rel="stylesheet" href="siparis.css?v=5">
 </head>
 <body>
 <main>
@@ -69,8 +69,8 @@
     </section>
   </div>
 </main>
-<script src="siparis-ortak.js?v=4"></script>
-<script src="panel-menu.js?v=4"></script>
+<script src="siparis-ortak.js?v=5"></script>
+<script src="panel-menu.js?v=5"></script>
 <script>
 (async function(){
   const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; };
@@ -175,11 +175,12 @@
     if(s.durum==="kalan") return ["teslim",`Kalan ${tl(toplam(s)-pesin(s))} alındı, teslim ettim`];
     return null;
   }
+  const acik=new Set(["onay","odeme","uretim","kalan"]);
+  $("siparisler").addEventListener("toggle",e=>{ const g=e.target.dataset.g; if(g) e.target.open?acik.add(g):acik.delete(g); },true);
   async function ciz(){
     let liste;
     try{ liste=await Depo.liste(); }catch(e){ $("siparisler").innerHTML="<p>Siparişler alınamadı. Sayfayı yenileyin.</p>"; return; }
-    const bekleyen=d=>liste.filter(s=>s.durum===d).length;
-    $("siparisler").innerHTML=(liste.length?`<p style="margin:0 0 10px;color:#aaa">Toplam ${liste.length} sipariş · ${bekleyen("onay")} onay bekliyor · ${bekleyen("odeme")} ödeme bekleniyor</p>`:"")+liste.map(s=>{
+    const kart=s=>{
       const d=DURUMLAR[s.durum], n=sonrakiAdim(s);
       return `<div class="kart"><div class="satir"><b>${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
         <div style="text-align:right;font-weight:800;color:#ffc428">No: ${siparisNo(s)}</div>
@@ -190,7 +191,12 @@
         <a class="btn" href="${esc(link(s.no))}">Aç</a>
         ${s.durum==="onay"?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">Tekrar gönder</a>`:""}
         ${["onay","odeme"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
-    }).join("")||`<p>Henüz sipariş yok.</p>`;
+    };
+    $("siparisler").innerHTML=Object.keys(DURUMLAR).map(k=>{
+      const g=liste.filter(s=>s.durum===k);
+      if(k==="kalan" && !g.length) return ""; // yalnız toplu siparişlerde oluşur
+      return `<details class="grup" data-g="${k}" style="--r:${DURUMLAR[k].renk}"${acik.has(k)?" open":""}><summary>${DURUMLAR[k].ad}<b>${g.length}</b></summary>${g.map(kart).join("")||'<p class="yok">Bu grupta sipariş yok.</p>'}</details>`;
+    }).join("");
   }
   const yenile=()=>{ if(!document.hidden && !$("liste").hidden && !$("siparisler").textContent.includes("Emin misin?")) ciz(); };
   setInterval(yenile,15000); document.addEventListener("visibilitychange",yenile); addEventListener("pageshow",yenile);
