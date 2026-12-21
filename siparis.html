@@ -37,7 +37,7 @@
         <div class="ikili" style="margin-top:12px"><button class="sari" id="btn" disabled>Onaylıyorum</button><button type="button" class="kirmizi" id="red">İptal</button></div>
         <p class="hata" id="hata" role="alert"></p></form>`;
     } else if(s.durum==="odeme"){
-      const dekont=`Merhaba, ${s.onay_ad} adına siparişimi onayladım (No: ${s.no.slice(0,6).toUpperCase()}). ${tl(pesin(s))} ödemenin dekontunu gönderiyorum.`;
+      const dekont=`Merhaba, ${s.onay_ad} adına siparişimi onayladım (No: ${siparisNo(s)}). ${tl(pesin(s))} ödemenin dekontunu gönderiyorum.`;
       alt=`<div class="kart"><h2>✅ Siparişiniz onaylandı</h2><p>Üretime başlayabilmemiz için aşağıdaki tutarı gönderin.</p>
         <div class="buyuk">${tl(pesin(s))}</div>
         <label>Hesap sahibi</label><div>${esc(ib.ad||"IBAN bilgisini WhatsApp'tan isteyin")}</div>

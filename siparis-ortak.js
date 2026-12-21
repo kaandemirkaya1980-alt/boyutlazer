@@ -42,6 +42,8 @@ const toplam = s => s.urunler.reduce((t, u) => t + u.adet * u.fiyat, 0);
 const pesin = s => s.tur === "toplu" ? Math.round(toplam(s) * 50) / 100 : toplam(s);
 const tarih = t => new Date(t).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
 
+const siparisNo = s => s.no.slice(0, 6).toUpperCase();
+
 const DURUMLAR = {
   onay:    { ad: "Onay bekliyor",        renk: "#9aa0ac" },
   odeme:   { ad: "Ödeme bekliyor",       renk: "#ff9f43" },

@@ -178,6 +178,7 @@
     $("siparisler").innerHTML=liste.map(s=>{
       const d=DURUMLAR[s.durum], n=sonrakiAdim(s);
       return `<div class="kart"><div class="satir"><b>${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
+        <div style="text-align:right;font-weight:800;color:#ffc428">No: ${siparisNo(s)}</div>
         <small>${esc(s.urunler.map(u=>u.adet+"× "+u.ad).join(", "))}</small>
         <div class="satir"><span>${s.tur==="toplu"?"Toplu":"Kişiye özel"} · ${tarih(s.olusturma)}</span><b>${tl(toplam(s))}</b></div>
         ${s.onay_ad?`<small>Onaylayan: ${esc(s.onay_ad)}, ${tarih(s.onay_zaman)}</small>`:""}
