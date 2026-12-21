@@ -25,7 +25,7 @@ async function cagir(yol, { method = "GET", govde, giris = true, prefer } = {}) 
 }
 
 const Depo = {
-  yonetici: () => cagir("/rest/v1/rpc/yonetici_mi", { method: "POST", govde: {} }),
+  yetki: () => cagir("/rest/v1/rpc/yetki", { method: "POST", govde: {} }),
   liste: () => cagir("/rest/v1/siparisler?select=*&order=olusturma.desc&limit=100"),
   ekle: s => cagir("/rest/v1/siparisler", { method: "POST", govde: s, prefer: "return=minimal" }),
   guncelle: (no, d) => cagir("/rest/v1/siparisler?no=eq." + encodeURIComponent(no), { method: "PATCH", govde: d, prefer: "return=minimal" }),

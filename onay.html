@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boyut Lazer – Personel Onayı</title>
+<link rel="stylesheet" href="siparis.css">
+</head>
+<body>
+<main>
+  <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Personel Onayı</h1></header>
+  <nav id="ust" hidden></nav>
+  <div id="kapali" class="kart" hidden></div>
+  <div id="uyg" hidden>
+    <div class="kart">
+      <h2>Personel davet et</h2>
+      <p style="margin:0">Linki gönderin. Personel kendi e-postası ve şifresiyle kayıt olur, siz onaylayınca girebilir.</p>
+      <a class="btn yesil tam" id="davet" target="_blank" rel="noopener">Linki WhatsApp'tan gönder</a>
+    </div>
+    <div id="liste"></div>
+  </div>
+</main>
+<script src="siparis-ortak.js"></script>
+<script src="panel-menu.js"></script>
+<script>
+(async function(){
+  const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; $("uyg").hidden=true; };
+  const giris='<p><a class="btn sari tam" href="istatistik.html">Giriş yap</a></p>';
+  if(!oturum()) return kapat("Bu sayfa için giriş yapın."+giris);
+  let y;
+  try{ y=await cagir("/rest/v1/rpc/yetki",{method:"POST",govde:{}}); }
+  catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+giris:"Bağlantı kurulamadı. Sayfayı yenileyin."); }
+  if(!y.sahip) return kapat("Bu sayfayı sadece işletme sahibi kullanabilir.");
+  $("uyg").hidden=false;
+  $("davet").href="https://wa.me/?text="+encodeURIComponent("Boyut Lazer personel girişi. Bu linkten kayıt ol, onaylayınca girebilirsin:\n"+SITE+"istatistik.html?personel=1");
+
+  let son="";
+  async function ciz(){
+    let l;
+    try{ l=await cagir("/rest/v1/rpc/personel_liste",{method:"POST",govde:{}}); }
+    catch(e){ $("liste").innerHTML="<p>Liste alınamadı. Sayfayı yenileyin.</p>"; son=""; return; }
+    y.bekleyen=l.filter(p=>p.durum==="bekliyor").length; panelMenu(y,"onay");
+    const yeni=JSON.stringify(l); if(yeni===son) return; son=yeni;
+    const rozet={bekliyor:["Onay bekliyor","#ff9f43"],onayli:["Onaylı","#3ecf7a"],red:["Onaylanmadı","#9aa0ac"]};
+    const btn=(p,d,s,yazi,sinif)=>`<button class="${sinif}" data-u="${p.user_id}" data-d="${d}" data-s="${s}">${yazi}</button>`;
+    $("liste").innerHTML=l.map(p=>`<div class="kart">
+      <div class="satir"><b>${esc(p.ad||p.eposta)}</b><span class="rozet" style="background:${rozet[p.durum][1]}">${rozet[p.durum][0]}</span></div>
+      <small>${esc(p.eposta)} · ${tarih(p.basvuru)}</small>
+      ${p.durum==="onayli"?`<div><small>Görebildiği: İstatistik${p.siparis?" + Siparişler":""}</small></div>`:""}
+      <div class="dugmeler">${p.durum==="onayli"
+        ? btn(p,"onayli",!p.siparis,p.siparis?"Siparişleri kapat":"Siparişleri de aç","")+btn(p,"red",false,"Erişimi kaldır","kirmizi")
+        : btn(p,"onayli",false,"Onayla: istatistik","sari")+btn(p,"onayli",true,"Onayla: istatistik + sipariş","sari")+(p.durum==="bekliyor"?btn(p,"red",false,"Onaylama","kirmizi"):"")}</div></div>`).join("")||"<p>Henüz başvuran yok.</p>";
+  }
+  $("liste").onclick=async e=>{
+    const b=e.target.closest("[data-u]"); if(!b) return; b.disabled=true;
+    try{ await cagir("/rest/v1/rpc/personel_karar",{method:"POST",govde:{p_user:b.dataset.u,p_durum:b.dataset.d,p_siparis:b.dataset.s==="true"}}); }
+    catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
+    son=""; ciz();
+  };
+  await ciz();
+  const yenile=()=>{ if(!document.hidden) ciz(); };
+  setInterval(yenile,15000); document.addEventListener("visibilitychange",yenile);
+})();
+</script>
+</body>
+</html>

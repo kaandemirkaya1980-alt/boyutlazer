@@ -10,7 +10,7 @@
 <body>
 <main>
   <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Sipariş Paneli</h1></header>
-  <nav class="ust"><a href="istatistik.html">📊 İstatistik</a><a href="siparis-panel.html" class="sec">🧾 Siparişler</a></nav>
+  <nav id="ust" hidden></nav>
   <div id="kapali" class="kart" hidden></div>
   <div id="uyg" hidden>
     <div class="ikili sekme"><button id="sYeni" class="sec">Yeni sipariş</button><button id="sListe">Siparişler</button></div>
@@ -70,14 +70,17 @@
   </div>
 </main>
 <script src="siparis-ortak.js"></script>
+<script src="panel-menu.js"></script>
 <script>
 (async function(){
   const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; };
   const girisLinki='<p><a class="btn sari tam" href="istatistik.html?donus=siparis">Giriş yap</a></p>';
   if(!oturum()) return kapat("Siparişleri görmek için giriş yapın."+girisLinki);
-  try{ if(!(await Depo.yonetici())) return kapat("Bu hesabın sipariş panelini kullanma yetkisi yok."); }
+  let y;
+  try{ y=await Depo.yetki(); if(!y.siparis) return kapat("Bu hesabın sipariş panelini kullanma yetkisi yok."); }
   catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+girisLinki:"Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin."); }
-  $("uyg").hidden=false;
+  $("uyg").hidden=false; panelMenu(y,"siparis");
+  if(!y.sahip) document.querySelector("#liste details").hidden=true; // IBAN'ı yalnız sahip değiştirir
 
   // ürün listesi ana sayfadan okunur, ikinci kez yazılmaz
   const html=await (await fetch("index.html",{cache:"no-store"})).text();
@@ -200,7 +203,7 @@
   };
   function sekme(yeni){ $("yeni").hidden=!yeni; $("liste").hidden=yeni; $("sYeni").classList.toggle("sec",yeni); $("sListe").classList.toggle("sec",!yeni); if(!yeni) ciz(); }
   $("sYeni").onclick=()=>sekme(true); $("sListe").onclick=()=>sekme(false);
-  Depo.iban().then(i=>{ $("ibanAd").value=i.ad||""; $("ibanNo").value=i.no||""; }).catch(()=>{});
+  if(y.sahip) Depo.iban().then(i=>{ $("ibanAd").value=i.ad||""; $("ibanNo").value=i.no||""; }).catch(()=>{});
   $("ibanKaydet").onclick=()=>{Depo.ibanKaydet({ad:$("ibanAd").value.trim(),no:$("ibanNo").value.trim()}).then(()=>$("ibanMesaj").textContent="Kaydedildi.").catch(()=>$("ibanMesaj").textContent="Kaydedilemedi.");};
   ozet();
 })();

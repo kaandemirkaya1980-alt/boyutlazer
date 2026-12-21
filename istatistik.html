@@ -37,20 +37,24 @@
 <body>
 <main>
   <h1>Site İstatistikleri</h1>
-  <nav id="ust" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-    <a href="istatistik.html" style="padding:11px;border-radius:10px;border:1px solid #ffc428;color:#ffc428;text-align:center;text-decoration:none;font-weight:700">📊 İstatistik</a>
-    <a href="siparis-panel.html" style="padding:11px;border-radius:10px;border:1px solid #333;color:#eee;background:#15171d;text-align:center;text-decoration:none;font-weight:700">🧾 Siparişler</a>
-  </nav>
+  <nav id="ust" hidden></nav>
   <p id="hata" role="alert"></p>
   <form id="giris" hidden>
+    <p id="kayitBilgi" hidden style="margin-top:0">Personel kaydı: bilgilerinizi yazın. İşletme sahibi onaylayınca giriş yapabilirsiniz.</p>
+    <input id="adsoyad" placeholder="Ad Soyad" autocomplete="name" hidden>
     <input id="eposta" name="email" type="email" placeholder="E-posta" autocomplete="username" required>
     <div style="position:relative">
       <input id="sifre" name="password" type="password" placeholder="Şifre" autocomplete="current-password" autocapitalize="off" spellcheck="false" style="padding-right:92px" required>
       <button type="button" id="goster" aria-pressed="false" style="position:absolute;right:5px;top:5px;padding:6px 10px;font-size:.85rem">👁 Göster</button>
     </div>
     <p style="margin:0 0 12px;font-size:.85rem;color:#aaa">Bir kez giriş yapınca bu cihaz sizi hatırlar.</p>
-    <button class="ana">Giriş yap</button>
+    <button class="ana" id="gonder">Giriş yap</button>
+    <button type="button" id="degistir">Personel misiniz? Kayıt olun</button>
   </form>
+  <section id="bekle" hidden>
+    <p id="bekleMesaj"></p>
+    <div class="alt"><button class="ana" id="basvurTekrar">Tekrar başvur</button><button id="bekleCikis">Çıkış yap</button></div>
+  </section>
   <section id="panel" hidden>
     <div id="donem">
       <button data-d="bugun" class="sec">Bugün</button><button data-d="hafta">7 gün</button>
@@ -67,6 +71,7 @@
     <div class="alt"><button id="yenile">Yenile</button><button id="cikis">Çıkış yap</button></div>
   </section>
 </main>
+<script src="panel-menu.js"></script>
 <script>
   const URL_="https://evgbhtruknidqgtnhfij.supabase.co", KEY="sb_publishable_XQWv_J2WvNse4CRw1wO70Q_XhGcy8ni";
   const $=id=>document.getElementById(id);
@@ -75,24 +80,44 @@
   const oturum=()=>JSON.parse(localStorage.getItem("bl_oturum")||"null");
   const kaydet=o=>localStorage.setItem("bl_oturum",JSON.stringify({a:o.access_token,r:o.refresh_token}));
   const istek=(yol,govde,jeton)=>fetch(URL_+yol,{method:"POST",headers:Object.assign({apikey:KEY,"Content-Type":"application/json"},jeton?{Authorization:"Bearer "+jeton}:{}),body:JSON.stringify(govde)});
-  function girisGoster(mesaj){ $("panel").hidden=true; $("ust").hidden=true; $("giris").hidden=false; $("hata").textContent=mesaj||""; $("eposta").value=localStorage.getItem("bl_eposta")||""; }
+  function girisGoster(mesaj){ clearTimeout(sayac); $("bekle").hidden=true; $("panel").hidden=true; $("ust").hidden=true; $("ust").style.display="none"; $("giris").hidden=false; $("hata").textContent=mesaj||""; $("eposta").value=localStorage.getItem("bl_eposta")||""; }
 
+  let sayac=null;
+  // oturum süresi dolduysa yenileyip bir kez daha dener
+  async function rpc(ad){
+    let o=oturum(), y=await istek("/rest/v1/rpc/"+ad,{},o.a);
+    if(y.status===401){
+      const t=await istek("/auth/v1/token?grant_type=refresh_token",{refresh_token:o.r});
+      if(!t.ok) throw Object.assign(new Error("oturum"),{oturum:true});
+      const j=await t.json(); kaydet(j); y=await istek("/rest/v1/rpc/"+ad,{},j.access_token);
+    }
+    if(!y.ok) throw new Error(y.status);
+    const m=await y.text(); return m?JSON.parse(m):null;
+  }
+  function bekleGoster(durum){
+    $("giris").hidden=true; $("panel").hidden=true; $("ust").style.display="none"; $("bekle").hidden=false; $("hata").textContent="";
+    const red=durum==="red";
+    $("bekleMesaj").textContent=red?"Başvurunuz onaylanmadı. İsterseniz tekrar başvurabilirsiniz.":"Başvurunuz gönderildi. İşletme sahibinin onayı bekleniyor; onaylanınca bu sayfa kendiliğinden açılır.";
+    $("basvurTekrar").hidden=!red;
+    clearTimeout(sayac); if(!red) sayac=setTimeout(yukle,15000);
+  }
   async function yukle(){
-    let o=oturum(); if(!o) return girisGoster();
+    clearTimeout(sayac);
+    if(!oturum()) return girisGoster();
     try{
-      let y=await istek("/rest/v1/rpc/istatistik",{},o.a);
-      if(y.status===401){ // süresi dolan oturumu yenile
-        const t=await istek("/auth/v1/token?grant_type=refresh_token",{refresh_token:o.r});
-        if(!t.ok) return girisGoster("Oturum süresi doldu, tekrar giriş yap.");
-        const j=await t.json(); kaydet(j); y=await istek("/rest/v1/rpc/istatistik",{},j.access_token);
+      const y=await rpc("yetki");
+      if(!y.istatistik){
+        if(!y.durum){ await rpc("basvur"); return bekleGoster("bekliyor"); }
+        return bekleGoster(y.durum);
       }
-      if(y.status===403) return girisGoster("Bu hesabın istatistikleri görme yetkisi yok.");
-      if(!y.ok) throw new Error(y.status);
-      veri=await y.json();
+      veri=await rpc("istatistik");
       localStorage.setItem("bl_sahip","1"); // bu cihaz ziyaretçi sayılmasın
-      if(new URLSearchParams(location.search).get("donus")==="siparis") return location.replace("siparis-panel.html");
-      $("ust").hidden=false; $("ust").style.display="grid"; $("giris").hidden=true; $("panel").hidden=false; $("hata").textContent=""; ciz();
-    }catch(e){ $("hata").textContent="Bilgiler alınamadı. İnternetini kontrol edip sayfayı yenile."; }
+      if(y.siparis && new URLSearchParams(location.search).get("donus")==="siparis") return location.replace("siparis-panel.html");
+      panelMenu(y,"istatistik"); $("giris").hidden=true; $("bekle").hidden=true; $("panel").hidden=false; $("hata").textContent=""; ciz();
+    }catch(e){
+      if(e.oturum) return girisGoster("Oturum süresi doldu, tekrar giriş yap.");
+      $("hata").textContent="Bilgiler alınamadı. İnternetini kontrol edip sayfayı yenile.";
+    }
   }
   function ciz(){
     const d=veri[donem];
@@ -102,15 +127,45 @@
     const max=Math.max(1,...veri.gunler.map(g=>g.kisi));
     $("grafik").innerHTML=veri.gunler.map(g=>`<div>${g.kisi||""}<i style="height:${g.kisi/max*75}%"></i>${g.gun.slice(8)}</div>`).join("");
   }
+  let kayit=false;
+  function mod(k){
+    kayit=k; $("adsoyad").hidden=$("kayitBilgi").hidden=!k; $("adsoyad").required=k;
+    $("sifre").autocomplete=k?"new-password":"current-password"; $("sifre").minLength=k?8:0;
+    $("sifre").placeholder=k?"Şifre belirleyin (en az 8 karakter)":"Şifre";
+    $("gonder").textContent=k?"Kayıt ol ve başvur":"Giriş yap";
+    $("degistir").textContent=k?"Hesabım var, giriş yap":"Personel misiniz? Kayıt olun";
+    $("hata").textContent="";
+  }
+  $("degistir").addEventListener("click",()=>mod(!kayit));
   $("giris").addEventListener("submit",async e=>{
     e.preventDefault();
-    const y=await istek("/auth/v1/token?grant_type=password",{email:$("eposta").value.trim(),password:$("sifre").value});
-    if(!y.ok) return girisGoster("E-posta veya şifre hatalı.");
-    kaydet(await y.json()); localStorage.setItem("bl_eposta",$("eposta").value.trim());
-    // telefonun şifre kasasına kaydetmeyi önerebilmesi için (destekleyen tarayıcılarda)
-    if(window.PasswordCredential) navigator.credentials.store(new PasswordCredential($("giris"))).catch(()=>{});
-    $("sifre").value=""; yukle();
+    const email=$("eposta").value.trim(), password=$("sifre").value;
+    $("gonder").disabled=true;
+    try{
+      const y=kayit ? await istek("/auth/v1/signup",{email,password,data:{ad:$("adsoyad").value.trim()}})
+                    : await istek("/auth/v1/token?grant_type=password",{email,password});
+      const j=await y.json().catch(()=>({}));
+      if(!y.ok){
+        const kod=j.error_code||"";
+        $("hata").textContent = kod==="email_not_confirmed" ? "Önce e-postanıza gelen onay linkine dokunun."
+          : !kayit ? "E-posta veya şifre hatalı."
+          : kod==="user_already_exists" ? "Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin."
+          : kod==="weak_password" ? "Şifre çok zayıf, daha uzun bir şifre seçin."
+          : "Kayıt yapılamadı. Biraz sonra tekrar deneyin.";
+        return;
+      }
+      localStorage.setItem("bl_eposta",email);
+      if(!j.access_token){ mod(false); $("hata").textContent="Kayıt alındı. E-postanıza gelen onay linkine dokunup sonra giriş yapın."; return; }
+      kaydet(j);
+      // telefonun şifre kasasına kaydetmeyi önerebilmesi için (destekleyen tarayıcılarda)
+      if(window.PasswordCredential) navigator.credentials.store(new PasswordCredential($("giris"))).catch(()=>{});
+      $("sifre").value=""; await yukle();
+    }catch(x){ $("hata").textContent="Bağlantı kurulamadı, tekrar deneyin."; }
+    finally{ $("gonder").disabled=false; }
   });
+  const cik=()=>{ localStorage.removeItem("bl_oturum"); mod(false); girisGoster(); };
+  $("bekleCikis").addEventListener("click",cik);
+  $("basvurTekrar").addEventListener("click",async()=>{ try{ await rpc("basvur"); bekleGoster("bekliyor"); }catch(e){ $("hata").textContent="Gönderilemedi, tekrar deneyin."; } });
   $("goster").addEventListener("click",()=>{
     const gizli=$("sifre").type==="password";
     $("sifre").type=gizli?"text":"password";
@@ -121,7 +176,8 @@
     donem=b.dataset.d; [...$("donem").children].forEach(x=>x.classList.toggle("sec",x===b)); ciz();
   });
   $("yenile").addEventListener("click",yukle);
-  $("cikis").addEventListener("click",()=>{ localStorage.removeItem("bl_oturum"); girisGoster(); });
+  $("cikis").addEventListener("click",cik);
+  if(new URLSearchParams(location.search).has("personel") && !oturum()) mod(true);
   yukle();
 </script>
 </body>
