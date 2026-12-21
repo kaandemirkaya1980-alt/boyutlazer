@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Boyut Lazer – Sipariş Paneli</title>
-<link rel="stylesheet" href="siparis.css">
+<link rel="stylesheet" href="siparis.css?v=4">
 </head>
 <body>
 <main>
@@ -69,8 +69,8 @@
     </section>
   </div>
 </main>
-<script src="siparis-ortak.js"></script>
-<script src="panel-menu.js"></script>
+<script src="siparis-ortak.js?v=4"></script>
+<script src="panel-menu.js?v=4"></script>
 <script>
 (async function(){
   const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; };
@@ -78,7 +78,7 @@
   if(!oturum()) return kapat("Siparişleri görmek için giriş yapın."+girisLinki);
   let y;
   try{ y=await Depo.yetki(); if(!y.siparis) return kapat("Bu hesabın sipariş panelini kullanma yetkisi yok."); }
-  catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+girisLinki:"Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin."); }
+  catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+girisLinki:'Bağlantı kurulamadı. İnternetinizi kontrol edin.<p><button class="sari tam" onclick="location.reload()">Tekrar dene</button></p>'); }
   $("uyg").hidden=false; panelMenu(y,"siparis");
   if(!y.sahip) document.querySelector("#liste details").hidden=true; // IBAN'ı yalnız sahip değiştirir
 
