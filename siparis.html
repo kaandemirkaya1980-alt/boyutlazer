@@ -12,11 +12,16 @@
   <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Boyut Lazer · Sipariş Onayı</h1></header>
   <div id="icerik"></div>
 </main>
+<div class="buyut" id="buyut" role="dialog" aria-label="Ürün görseli" hidden><button type="button">✕ Kapat</button><img alt=""></div>
 <script src="siparis-ortak.js"></script>
 <script>
 (function(){
   const no=new URLSearchParams(location.search).get("no");
-  const normal=t=>t.trim().replace(/\s+/g," ").toLocaleUpperCase("tr-TR").replace(/İ/g,"I").replace(/Ş/g,"S");
+  $("icerik").addEventListener("click",e=>{
+    const g=e.target.closest(".urun img"); if(!g) return;
+    $("buyut").querySelector("img").src=g.src; $("buyut").hidden=false; document.body.style.overflow="hidden";
+  });
+  $("buyut").onclick=()=>{ $("buyut").hidden=true; document.body.style.overflow=""; };
   async function ciz(){
     let s=null;
     try{ if(no) s=await Depo.getir(no); }catch(e){ $("icerik").innerHTML=`<div class="kart">Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin.</div>`; return; }
@@ -29,8 +34,8 @@
       alt=`<div class="kart"><h2>Şartlar</h2><ul>${sartlar(s).map(x=>`<li>${x}</li>`).join("")}</ul></div>
       <form class="kart" id="onayForm"><h2>Siparişi onayla</h2>
         <label for="ad">Adınız soyadınız</label><input id="ad" autocomplete="name">
-        <label for="yazi">Onaylamak için <b>SİPARİŞ ONAY</b> yazın</label><input id="yazi" autocomplete="off" autocapitalize="characters">
-        <button class="tam sari" id="btn" disabled>Onaylıyorum</button><p class="hata" id="hata" role="alert"></p></form>`;
+        <div class="ikili" style="margin-top:12px"><button class="sari" id="btn" disabled>Onaylıyorum</button><button type="button" class="kirmizi" id="red">İptal</button></div>
+        <p class="hata" id="hata" role="alert"></p></form>`;
     } else if(s.durum==="odeme"){
       const dekont=`Merhaba, ${s.onay_ad} adına siparişimi onayladım (No: ${s.no.slice(0,6).toUpperCase()}). ${tl(pesin(s))} ödemenin dekontunu gönderiyorum.`;
       alt=`<div class="kart"><h2>✅ Siparişiniz onaylandı</h2><p>Üretime başlayabilmemiz için aşağıdaki tutarı gönderin.</p>
@@ -51,12 +56,16 @@
       <div class="satir"><span>Teslim süresi</span><span>Ödemeden sonra ${s.sure} gün</span></div></div>${alt}`;
     const f=$("onayForm");
     if(f){
-      const tamam=()=>$("ad").value.trim().length>=3 && normal($("yazi").value)==="SIPARIS ONAY";
+      const tamam=()=>$("ad").value.trim().length>=3;
+      const yanitla=async onay=>{
+        $("btn").disabled=$("red").disabled=true;
+        try{ await Depo.yanitla(s.no,$("ad").value.trim(),onay); }
+        catch(x){ $("btn").disabled=!tamam(); $("red").disabled=false; $("hata").textContent="Gönderilemedi, tekrar deneyin."; return; }
+        await ciz(); window.scrollTo(0,document.body.scrollHeight);
+      };
       f.oninput=()=>{$("btn").disabled=!tamam()};
-      f.onsubmit=async e=>{e.preventDefault(); if(!tamam()) return; $("btn").disabled=true;
-        try{ await Depo.onayla(s.no,$("ad").value.trim(),$("yazi").value); }
-        catch(x){ $("btn").disabled=false; $("hata").textContent="Gönderilemedi, tekrar deneyin."; return; }
-        await ciz(); window.scrollTo(0,document.body.scrollHeight);};
+      f.onsubmit=e=>{e.preventDefault(); if(tamam()) yanitla(true);};
+      $("red").onclick=()=>{ if($("red").textContent==="Emin misiniz?") yanitla(false); else $("red").textContent="Emin misiniz?"; };
     }
     const k=$("kopya");
     if(k) k.onclick=()=>navigator.clipboard.writeText(ib.no.replace(/\s/g,"")).then(()=>k.textContent="Kopyalandı ✓").catch(()=>k.textContent="Kopyalanamadı, elle seçin");

@@ -33,9 +33,9 @@
         </div>
         <div id="form" hidden>
           <div class="urun"><img id="onGorsel" alt="Seçilen ürün"><div class="bilgi">
-            <label for="ad" style="margin-top:0">Ürün adı</label><input id="ad">
+            <label for="ad" style="margin-top:0">Ürün adı</label><input id="ad" autocomplete="off"><div class="oneri" id="adOneri"></div>
           </div></div>
-          <label for="detay">Ayrıntı (isim, renk, ölçü)</label><input id="detay" placeholder="Örn. Demir Market, siyah, 30 cm">
+          <label for="detay">Ayrıntı (isim, renk, ölçü)</label><input id="detay" autocomplete="off" placeholder="Örn. Demir Market, siyah, 30 cm"><div class="oneri" id="detayOneri"></div>
           <div class="ikili">
             <div><label for="adet">Adet</label><input id="adet" type="number" min="1" value="1" inputmode="numeric"></div>
             <div><label for="fiyat">Adet fiyatı (₺)</label><input id="fiyat" type="number" min="0" step="0.01" inputmode="decimal"></div>
@@ -49,7 +49,7 @@
         <div id="sepet"></div>
         <label>Ödeme şekli</label>
         <div class="ikili secim"><button id="tOzel" class="sec">Kişiye özel · %100</button><button id="tToplu">Toplu · %50+%50</button></div>
-        <label for="sure">Teslim süresi (gün)</label><input id="sure" type="number" min="1" value="5" inputmode="numeric">
+        <label for="sure">Teslim süresi (gün)</label><input id="sure" type="number" min="1" value="1" inputmode="numeric">
         <div class="satir" style="margin-top:10px"><span>Toplam</span><b id="ozToplam">₺0</b></div>
         <div class="satir"><span>Şimdi ödenecek</span><span class="buyuk" id="ozPesin">₺0</span></div>
         <button class="tam sari" id="olustur">Sipariş linki oluştur</button>
@@ -86,12 +86,26 @@
 
   let sepet=[], secili=null, tur="ozel", turElle=false;
 
+  // daha önce yazılan ürün adları ve ayrıntılar: siparişlerden toplanır, yazdıkça önerilir
+  const gecmis={ad:new Set(),detay:new Set()};
+  const hatirla=urunler=>urunler.forEach(u=>["ad","detay"].forEach(k=>{ if(u[k]) gecmis[k].add(u[k]); }));
+  Depo.liste().then(l=>l.forEach(s=>hatirla(s.urunler))).catch(()=>{});
+  const kucuk=t=>t.toLocaleLowerCase("tr-TR");
+  ["ad","detay"].forEach(k=>{
+    const giris=$(k), kutu=$(k+"Oneri");
+    giris.addEventListener("input",()=>{
+      const y=kucuk(giris.value.trim());
+      kutu.innerHTML=y?[...gecmis[k]].filter(v=>kucuk(v).includes(y)&&kucuk(v)!==y).slice(0,6).map(v=>`<button type="button">${esc(v)}</button>`).join(""):"";
+    });
+    kutu.onclick=e=>{const b=e.target.closest("button"); if(b){ giris.value=b.textContent; kutu.innerHTML=""; }};
+  });
+
   function izgara(){
     const b=BOLUMLER[+$("bolum").value];
     $("izgara").innerHTML=b.img.map(g=>{const [src,ad]=g.split("|");return `<button type="button" data-src="${esc(src)}" data-ad="${esc(ad||b.ad)}" aria-label="${esc(ad||b.ad)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`}).join("");
   }
   function sec(gorsel,ad){
-    secili=gorsel; $("onGorsel").src=gorsel; $("ad").value=ad; $("form").hidden=false; $("hata1").textContent="";
+    $("adOneri").innerHTML=$("detayOneri").innerHTML=""; secili=gorsel; $("onGorsel").src=gorsel; $("ad").value=ad; $("form").hidden=false; $("hata1").textContent="";
     $("form").scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   function kaynak(site){
@@ -125,6 +139,7 @@
     const adet=Math.floor(+$("adet").value), fiyat=+$("fiyat").value, ad=$("ad").value.trim();
     if(!secili||!ad||!(adet>0)||!(fiyat>0)){ $("hata1").textContent="Ürün adı, adet ve fiyatı yaz."; return; }
     sepet.push({ad,detay:$("detay").value.trim(),adet,fiyat,gorsel:secili});
+    hatirla(sepet); $("adOneri").innerHTML=$("detayOneri").innerHTML="";
     secili=null; $("form").hidden=true; $("detay").value=""; $("fiyat").value=""; $("adet").value=1; $("dosya").value=""; $("hata1").textContent=""; $("hata2").textContent="";
     otoTur();
   };
@@ -141,7 +156,7 @@
     const musteri=$("musteri").value.trim();
     if(!musteri||!sepet.length){ $("hata2").textContent="Müşteri adını yaz ve en az bir ürün ekle."; return; }
     const no=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36).padStart(2,"0")).join("");
-    const s={no,musteri,tel:$("tel").value.trim(),tur,sure:+$("sure").value||5,urunler:sepet};
+    const s={no,musteri,tel:$("tel").value.trim(),tur,sure:+$("sure").value||1,urunler:sepet};
     $("olustur").disabled=true;
     try{ await Depo.ekle(s); }catch(e){ $("hata2").textContent="Kaydedilemedi. İnterneti kontrol edip tekrar deneyin."; return; }
     finally{ $("olustur").disabled=false; }

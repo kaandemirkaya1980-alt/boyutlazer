@@ -32,7 +32,7 @@ const Depo = {
   iban: async () => ((await cagir("/rest/v1/ayarlar?select=deger&anahtar=eq.iban"))[0] || {}).deger || {},
   ibanKaydet: v => cagir("/rest/v1/ayarlar", { method: "POST", govde: { anahtar: "iban", deger: v }, prefer: "resolution=merge-duplicates,return=minimal" }),
   getir: no => cagir("/rest/v1/rpc/siparis_getir", { method: "POST", govde: { p_no: no }, giris: false }),
-  onayla: (no, ad, yazi) => cagir("/rest/v1/rpc/siparis_onayla", { method: "POST", govde: { p_no: no, p_ad: ad, p_yazi: yazi }, giris: false })
+  yanitla: (no, ad, onay) => cagir("/rest/v1/rpc/siparis_yanitla", { method: "POST", govde: { p_no: no, p_ad: ad, p_onay: onay }, giris: false })
 };
 
 const $ = id => document.getElementById(id);
