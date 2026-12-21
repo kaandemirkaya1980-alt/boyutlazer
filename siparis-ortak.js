@@ -12,7 +12,7 @@ async function cagir(yol, { method = "GET", govde, giris = true, prefer } = {}) 
     const h = { apikey: SB_KEY, "Content-Type": "application/json" };
     if (giris && oturum()) h.Authorization = "Bearer " + oturum().a;
     if (prefer) h.Prefer = prefer;
-    return fetch(SB + yol, { method, headers: h, body: govde ? JSON.stringify(govde) : undefined });
+    return fetch(SB + yol, { cache: "no-store", method, headers: h, body: govde ? JSON.stringify(govde) : undefined });
   };
   let y = await gonder();
   if (y.status === 401 && giris && oturum()) {
@@ -46,7 +46,7 @@ const siparisNo = s => s.no.slice(0, 6).toUpperCase();
 
 const DURUMLAR = {
   onay:    { ad: "Onay bekliyor",        renk: "#9aa0ac" },
-  odeme:   { ad: "Ödeme bekliyor",       renk: "#ff9f43" },
+  odeme:   { ad: "Ödeme bekleniyor",       renk: "#ff9f43" },
   uretim:  { ad: "Üretimde",             renk: "#4ea8ff" },
   kalan:   { ad: "Kalan ödeme bekliyor", renk: "#ff6b6b" },
   teslim:  { ad: "Teslim edildi",        renk: "#3ecf7a" },

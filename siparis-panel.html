@@ -160,8 +160,8 @@
     $("olustur").disabled=true;
     try{ await Depo.ekle(s); }catch(e){ $("hata2").textContent="Kaydedilemedi. İnterneti kontrol edip tekrar deneyin."; return; }
     finally{ $("olustur").disabled=false; }
-    $("sonuc").innerHTML=`<h2>✅ Link hazır</h2><div class="dugmeler"><a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">WhatsApp'tan gönder</a><a class="btn" href="${esc(link(no))}">Müşteri gözüyle aç</a></div>`;
-    $("sonuc").hidden=false; $("hata2").textContent="";
+    $("sonuc").innerHTML=`<h2>✅ Link hazır</h2><p>Sipariş listeye <b>Onay bekliyor</b> olarak eklendi (No: ${siparisNo(s)}).</p><div class="dugmeler"><button type="button" id="listeyeGit">Siparişlerde gör</button><a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">WhatsApp'tan gönder</a><a class="btn" href="${esc(link(no))}">Müşteri gözüyle aç</a></div>`;
+    $("sonuc").hidden=false; $("hata2").textContent=""; $("listeyeGit").onclick=()=>sekme(false);
     sepet=[]; turElle=false; $("musteri").value=""; $("tel").value=""; turSec("ozel");
     $("sonuc").scrollIntoView({behavior:"smooth"});
   };
@@ -175,7 +175,8 @@
   async function ciz(){
     let liste;
     try{ liste=await Depo.liste(); }catch(e){ $("siparisler").innerHTML="<p>Siparişler alınamadı. Sayfayı yenileyin.</p>"; return; }
-    $("siparisler").innerHTML=liste.map(s=>{
+    const bekleyen=d=>liste.filter(s=>s.durum===d).length;
+    $("siparisler").innerHTML=(liste.length?`<p style="margin:0 0 10px;color:#aaa">Toplam ${liste.length} sipariş · ${bekleyen("onay")} onay bekliyor · ${bekleyen("odeme")} ödeme bekleniyor</p>`:"")+liste.map(s=>{
       const d=DURUMLAR[s.durum], n=sonrakiAdim(s);
       return `<div class="kart"><div class="satir"><b>${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
         <div style="text-align:right;font-weight:800;color:#ffc428">No: ${siparisNo(s)}</div>
@@ -188,6 +189,8 @@
         ${["onay","odeme"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
     }).join("")||`<p>Henüz sipariş yok.</p>`;
   }
+  const yenile=()=>{ if(!document.hidden && !$("liste").hidden && !$("siparisler").textContent.includes("Emin misin?")) ciz(); };
+  setInterval(yenile,15000); document.addEventListener("visibilitychange",yenile); addEventListener("pageshow",yenile);
   $("siparisler").onclick=async e=>{
     const b=e.target.closest("[data-durum]"); if(!b) return;
     if(b.dataset.durum==="iptal" && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
