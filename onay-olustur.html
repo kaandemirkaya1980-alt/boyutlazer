@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Onay Linki Oluştur | Boyut Lazer</title>
+<style>
+  :root{--bg:#0b0c10;--card:#14161c;--line:#2a2d36;--acc:#ffc428;--txt:#f3f3f1;--mut:#a3a6ae}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding:20px}
+  main{max-width:460px;margin:0 auto}
+  .logo{font-weight:900;letter-spacing:.08em;color:var(--acc);text-align:center;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+  h1{font-size:1.3rem;margin-bottom:12px}
+  label{display:block;color:var(--mut);font-size:.9rem;margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
+  .btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#111;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+  .btn.wa{background:#25d366;color:#fff}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .row span{color:var(--mut);white-space:nowrap}
+  .row b{text-align:right}
+  .copy{margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--acc);cursor:pointer}
+  .note{color:var(--mut);font-size:.85rem;margin-top:12px}
+  .err{color:#ff8a7a;margin-top:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">BOYUT LAZER</div>
+
+<form class="card" id="form">
+  <h1>Onay linki oluştur</h1>
+  <label for="urun">Ürün</label>
+  <select id="urun">
+    <option>Plakalık</option><option>RGB Aydınlatmalı Tabela</option><option>Plaka Kapama</option><option>İBANlık</option>
+    <option>İşletme Kapı Süsü</option><option>Ailenize Özel Kapı Süsü</option><option>Araç İçi Süs</option><option>Araç Logoları</option>
+    <option>Advent Calendar Kutu Harfler</option><option>Promosyon Ahşap Kutular</option><option>Yöresel Ahşap Kutu</option>
+    <option>Çakmak Kutusu</option><option>Masa İsimliği</option><option>Restoran Peçetelik</option><option>Diğer</option>
+  </select>
+  <label for="detay">Detay (yazılacak isim, renk, adet…)</label><textarea id="detay" rows="2" maxlength="200"></textarea>
+  <label for="tutar">Tutar (TL)</label><input id="tutar" type="number" min="1" step="1" required inputmode="numeric">
+  <label for="w">Bildirim hangi numaraya gelsin?</label>
+  <select id="w"><option value="0">0537 431 68 11</option><option value="1">0546 222 52 20</option></select>
+  <button class="btn">Link oluştur</button>
+</form>
+
+<div class="card" id="sonuc" hidden>
+  <h1 id="baslik"></h1>
+  <textarea id="mesaj" rows="6" readonly></textarea>
+  <a class="btn wa" id="gonder" target="_blank" rel="noopener">WhatsApp'ta müşteriye gönder</a>
+  <button class="btn" type="button" id="kopyala">Mesajı kopyala</button>
+</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  const d = new Date(), iki = n => String(n).padStart(2, "0");
+  const no = "BL" + iki(d.getMonth() + 1) + iki(d.getDate()) + "-" + Math.floor(1000 + Math.random() * 9000);
+  const p = new URLSearchParams({ u: $("#urun").value, d: $("#detay").value.trim(), t: $("#tutar").value, s: no, w: $("#w").value });
+  const link = new URL("onay.html", location.href).href + "#" + p;
+  const msg = "Siparişini aşağıdaki linkten onaylar mısın? Ödeme bilgileri orada çıkıyor 🙏\n" + link;
+  $("#baslik").textContent = "Sipariş " + no;
+  $("#mesaj").value = msg;
+  // Numara verilmediği için WhatsApp kişi seçtirir
+  $("#gonder").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+  $("#kopyala").textContent = "Mesajı kopyala";
+  $("#sonuc").hidden = false;
+  $("#sonuc").scrollIntoView({ behavior: "smooth" });
+};
+$("#kopyala").onclick = () => navigator.clipboard.writeText($("#mesaj").value)
+  .then(() => $("#kopyala").textContent = "Kopyalandı", () => { $("#mesaj").select(); $("#kopyala").textContent = "Seçili metni kopyalayın"; });
+</script>
+</body>
+</html>
