@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boyut Lazer – Sipariş Onayı</title>
+<link rel="stylesheet" href="siparis.css">
+</head>
+<body>
+<main>
+  <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Boyut Lazer · Sipariş Onayı</h1></header>
+  <div id="icerik"></div>
+</main>
+<script src="siparis-ortak.js"></script>
+<script>
+(function(){
+  const no=new URLSearchParams(location.search).get("no");
+  const normal=t=>t.trim().replace(/\s+/g," ").toLocaleUpperCase("tr-TR").replace(/İ/g,"I").replace(/Ş/g,"S");
+  async function ciz(){
+    let s=null;
+    try{ if(no) s=await Depo.getir(no); }catch(e){ $("icerik").innerHTML=`<div class="kart">Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin.</div>`; return; }
+    if(!s){ $("icerik").innerHTML=`<div class="kart">Sipariş bulunamadı. Linki kontrol edin ya da bize WhatsApp'tan yazın.</div>`; return; }
+    if(s.durum==="iptal"){ $("icerik").innerHTML=`<div class="kart">Bu sipariş iptal edildi.</div>`; return; }
+    const d=DURUMLAR[s.durum], ib=s.iban||{}, kalan=toplam(s)-pesin(s);
+    const urunler=s.urunler.map(u=>`<div class="urun"><img src="${esc(u.gorsel)}" alt="${esc(u.ad)}"><div class="bilgi"><b>${esc(u.ad)}</b><small>${esc(u.detay)}</small><small>${u.adet} adet × ${tl(u.fiyat)}</small><b>${tl(u.adet*u.fiyat)}</b></div></div>`).join("");
+    let alt;
+    if(s.durum==="onay"){
+      alt=`<div class="kart"><h2>Şartlar</h2><ul>${sartlar(s).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <form class="kart" id="onayForm"><h2>Siparişi onayla</h2>
+        <label for="ad">Adınız soyadınız</label><input id="ad" autocomplete="name">
+        <label for="yazi">Onaylamak için <b>SİPARİŞ ONAY</b> yazın</label><input id="yazi" autocomplete="off" autocapitalize="characters">
+        <button class="tam sari" id="btn" disabled>Onaylıyorum</button><p class="hata" id="hata" role="alert"></p></form>`;
+    } else if(s.durum==="odeme"){
+      const dekont=`Merhaba, ${s.onay_ad} adına siparişimi onayladım (No: ${s.no.slice(0,6).toUpperCase()}). ${tl(pesin(s))} ödemenin dekontunu gönderiyorum.`;
+      alt=`<div class="kart"><h2>✅ Siparişiniz onaylandı</h2><p>Üretime başlayabilmemiz için aşağıdaki tutarı gönderin.</p>
+        <div class="buyuk">${tl(pesin(s))}</div>
+        <label>Hesap sahibi</label><div>${esc(ib.ad||"IBAN bilgisini WhatsApp'tan isteyin")}</div>
+        <label>IBAN</label><div class="iban">${esc(ib.no||"—")}</div>
+        ${ib.no?`<button class="tam" id="kopya">IBAN'ı kopyala</button>`:""}
+        <a class="btn tam yesil" target="_blank" rel="noopener" href="https://wa.me/${WA_NO}?text=${encodeURIComponent(dekont)}">Dekontu WhatsApp'tan gönder</a></div>`;
+    } else {
+      const m={uretim:"Ödemeniz alındı, siparişiniz üretimde.",kalan:`Siparişiniz hazır. Teslim sırasında kalan ${tl(kalan)} ödenecek.`,teslim:"Siparişiniz teslim edildi. Bizi tercih ettiğiniz için teşekkürler."}[s.durum];
+      alt=`<div class="kart">${m}</div>`;
+    }
+    $("icerik").innerHTML=`<div class="kart"><div class="satir"><b>Sayın ${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
+      ${urunler}
+      <div class="satir"><span>Toplam</span><b>${tl(toplam(s))}</b></div>
+      <div class="satir"><span>${s.tur==="toplu"?"Ön ödeme (%50)":"Peşin ödenecek"}</span><span class="buyuk">${tl(pesin(s))}</span></div>
+      ${s.tur==="toplu"?`<div class="satir"><span>Teslimde ödenecek</span><b>${tl(kalan)}</b></div>`:""}
+      <div class="satir"><span>Teslim süresi</span><span>Ödemeden sonra ${s.sure} gün</span></div></div>${alt}`;
+    const f=$("onayForm");
+    if(f){
+      const tamam=()=>$("ad").value.trim().length>=3 && normal($("yazi").value)==="SIPARIS ONAY";
+      f.oninput=()=>{$("btn").disabled=!tamam()};
+      f.onsubmit=async e=>{e.preventDefault(); if(!tamam()) return; $("btn").disabled=true;
+        try{ await Depo.onayla(s.no,$("ad").value.trim(),$("yazi").value); }
+        catch(x){ $("btn").disabled=false; $("hata").textContent="Gönderilemedi, tekrar deneyin."; return; }
+        await ciz(); window.scrollTo(0,document.body.scrollHeight);};
+    }
+    const k=$("kopya");
+    if(k) k.onclick=()=>navigator.clipboard.writeText(ib.no.replace(/\s/g,"")).then(()=>k.textContent="Kopyalandı ✓").catch(()=>k.textContent="Kopyalanamadı, elle seçin");
+  }
+  ciz();
+})();
+</script>
+</body>
+</html>

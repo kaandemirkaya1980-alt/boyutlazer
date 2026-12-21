@@ -12,6 +12,7 @@
   h1{font-size:1.3rem;color:#ffc428;margin:6px 0 16px}
   h2{font-size:1rem;margin:22px 0 8px}
   [hidden]{display:none!important}
+  #ust[hidden]{display:none!important}
   input,button{font:inherit;border-radius:10px;border:1px solid #333;padding:11px 12px}
   input{display:block;width:100%;margin-bottom:10px;background:#15171d;color:#eee}
   button{background:#15171d;color:#eee;cursor:pointer}
@@ -36,6 +37,10 @@
 <body>
 <main>
   <h1>Site İstatistikleri</h1>
+  <nav id="ust" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+    <a href="istatistik.html" style="padding:11px;border-radius:10px;border:1px solid #ffc428;color:#ffc428;text-align:center;text-decoration:none;font-weight:700">📊 İstatistik</a>
+    <a href="siparis-panel.html" style="padding:11px;border-radius:10px;border:1px solid #333;color:#eee;background:#15171d;text-align:center;text-decoration:none;font-weight:700">🧾 Siparişler</a>
+  </nav>
   <p id="hata" role="alert"></p>
   <form id="giris" hidden>
     <input id="eposta" type="email" placeholder="E-posta" autocomplete="username" required>
@@ -66,7 +71,7 @@
   const oturum=()=>JSON.parse(localStorage.getItem("bl_oturum")||"null");
   const kaydet=o=>localStorage.setItem("bl_oturum",JSON.stringify({a:o.access_token,r:o.refresh_token}));
   const istek=(yol,govde,jeton)=>fetch(URL_+yol,{method:"POST",headers:Object.assign({apikey:KEY,"Content-Type":"application/json"},jeton?{Authorization:"Bearer "+jeton}:{}),body:JSON.stringify(govde)});
-  function girisGoster(mesaj){ $("panel").hidden=true; $("giris").hidden=false; $("hata").textContent=mesaj||""; }
+  function girisGoster(mesaj){ $("panel").hidden=true; $("ust").hidden=true; $("giris").hidden=false; $("hata").textContent=mesaj||""; }
 
   async function yukle(){
     let o=oturum(); if(!o) return girisGoster();
@@ -81,7 +86,8 @@
       if(!y.ok) throw new Error(y.status);
       veri=await y.json();
       localStorage.setItem("bl_sahip","1"); // bu cihaz ziyaretçi sayılmasın
-      $("giris").hidden=true; $("panel").hidden=false; $("hata").textContent=""; ciz();
+      if(new URLSearchParams(location.search).get("donus")==="siparis") return location.replace("siparis-panel.html");
+      $("ust").hidden=false; $("ust").style.display="grid"; $("giris").hidden=true; $("panel").hidden=false; $("hata").textContent=""; ciz();
     }catch(e){ $("hata").textContent="Bilgiler alınamadı. İnternetini kontrol edip sayfayı yenile."; }
   }
   function ciz(){

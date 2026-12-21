@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boyut Lazer – Sipariş Paneli</title>
+<link rel="stylesheet" href="siparis.css">
+</head>
+<body>
+<main>
+  <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Sipariş Paneli</h1></header>
+  <nav class="ust"><a href="istatistik.html">📊 İstatistik</a><a href="siparis-panel.html" class="sec">🧾 Siparişler</a></nav>
+  <div id="kapali" class="kart" hidden></div>
+  <div id="uyg" hidden>
+    <div class="ikili sekme"><button id="sYeni" class="sec">Yeni sipariş</button><button id="sListe">Siparişler</button></div>
+
+    <section id="yeni" style="margin-top:12px">
+      <div class="kart">
+        <h2>1. Müşteri</h2>
+        <label for="musteri">Adı</label><input id="musteri" placeholder="Örn. Mehmet Demir">
+        <label for="tel">WhatsApp numarası (isteğe bağlı)</label><input id="tel" type="tel" placeholder="05xx xxx xx xx">
+      </div>
+      <div class="kart">
+        <h2>2. Ürün ekle</h2>
+        <div class="ikili secim"><button id="kSite" class="sec">Sitedeki üründen</button><button id="kOzel">Özel tasarım</button></div>
+        <div id="siteden">
+          <label for="bolum">Bölüm</label><select id="bolum"></select>
+          <div class="izgara" id="izgara"></div>
+        </div>
+        <div id="ozel" hidden>
+          <label for="dosya">Fotoğraf (WhatsApp'tan gelen ya da taslağın)</label><input id="dosya" type="file" accept="image/*">
+        </div>
+        <div id="form" hidden>
+          <div class="urun"><img id="onGorsel" alt="Seçilen ürün"><div class="bilgi">
+            <label for="ad" style="margin-top:0">Ürün adı</label><input id="ad">
+          </div></div>
+          <label for="detay">Ayrıntı (isim, renk, ölçü)</label><input id="detay" placeholder="Örn. Demir Market, siyah, 30 cm">
+          <div class="ikili">
+            <div><label for="adet">Adet</label><input id="adet" type="number" min="1" value="1" inputmode="numeric"></div>
+            <div><label for="fiyat">Adet fiyatı (₺)</label><input id="fiyat" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <button class="tam sari" id="ekle">Siparişe ekle</button>
+        </div>
+        <p class="hata" id="hata1" role="alert"></p>
+      </div>
+      <div class="kart">
+        <h2>3. Özet</h2>
+        <div id="sepet"></div>
+        <label>Ödeme şekli</label>
+        <div class="ikili secim"><button id="tOzel" class="sec">Kişiye özel · %100</button><button id="tToplu">Toplu · %50+%50</button></div>
+        <label for="sure">Teslim süresi (gün)</label><input id="sure" type="number" min="1" value="5" inputmode="numeric">
+        <div class="satir" style="margin-top:10px"><span>Toplam</span><b id="ozToplam">₺0</b></div>
+        <div class="satir"><span>Şimdi ödenecek</span><span class="buyuk" id="ozPesin">₺0</span></div>
+        <button class="tam sari" id="olustur">Sipariş linki oluştur</button>
+        <p class="hata" id="hata2" role="alert"></p>
+      </div>
+      <div class="kart" id="sonuc" hidden></div>
+    </section>
+
+    <section id="liste" hidden style="margin-top:12px">
+      <details class="kart"><summary>IBAN bilgim (müşteri onaylayınca görür)</summary>
+        <label for="ibanAd">Hesap sahibi</label><input id="ibanAd">
+        <label for="ibanNo">IBAN</label><input id="ibanNo" placeholder="TR.. .... .... .... .... .... ..">
+        <button class="tam" id="ibanKaydet">Kaydet</button>
+        <p id="ibanMesaj"></p>
+      </details>
+      <div id="siparisler"></div>
+    </section>
+  </div>
+</main>
+<script src="siparis-ortak.js"></script>
+<script>
+(async function(){
+  const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; };
+  const girisLinki='<p><a class="btn sari tam" href="istatistik.html?donus=siparis">Giriş yap</a></p>';
+  if(!oturum()) return kapat("Siparişleri görmek için giriş yapın."+girisLinki);
+  try{ if(!(await Depo.yonetici())) return kapat("Bu hesabın sipariş panelini kullanma yetkisi yok."); }
+  catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+girisLinki:"Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin."); }
+  $("uyg").hidden=false;
+
+  // ürün listesi ana sayfadan okunur, ikinci kez yazılmaz
+  const html=await (await fetch("index.html",{cache:"no-store"})).text();
+  const BOLUMLER=new Function("return "+html.match(/const BOLUMLER = (\[[\s\S]*?\n  \]);/)[1])();
+  $("bolum").innerHTML=BOLUMLER.map((b,i)=>`<option value="${i}">${esc(b.ad)}</option>`).join("");
+
+  let sepet=[], secili=null, tur="ozel", turElle=false;
+
+  function izgara(){
+    const b=BOLUMLER[+$("bolum").value];
+    $("izgara").innerHTML=b.img.map(g=>{const [src,ad]=g.split("|");return `<button type="button" data-src="${esc(src)}" data-ad="${esc(ad||b.ad)}" aria-label="${esc(ad||b.ad)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`}).join("");
+  }
+  function sec(gorsel,ad){
+    secili=gorsel; $("onGorsel").src=gorsel; $("ad").value=ad; $("form").hidden=false; $("hata1").textContent="";
+    $("form").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function kaynak(site){
+    $("kSite").classList.toggle("sec",site); $("kOzel").classList.toggle("sec",!site);
+    $("siteden").hidden=!site; $("ozel").hidden=site; $("form").hidden=true; secili=null;
+  }
+  $("kSite").onclick=()=>kaynak(true); $("kOzel").onclick=()=>kaynak(false);
+  $("bolum").onchange=izgara; izgara();
+  $("izgara").onclick=e=>{const b=e.target.closest("button"); if(b) sec(b.dataset.src,b.dataset.ad);};
+  $("dosya").onchange=()=>{
+    const f=$("dosya").files[0]; if(!f) return;
+    const img=new Image();
+    img.onload=()=>{ // küçültülür ki yer kaplamasın
+      const o=Math.min(1,800/Math.max(img.width,img.height)), c=document.createElement("canvas");
+      c.width=img.width*o; c.height=img.height*o; c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      sec(c.toDataURL("image/jpeg",.8),"Özel tasarım"); URL.revokeObjectURL(img.src);
+    };
+    img.onerror=()=>{$("hata1").textContent="Bu dosya fotoğraf olarak açılamadı.";};
+    img.src=URL.createObjectURL(f);
+  };
+
+  function turSec(t){ tur=t; $("tOzel").classList.toggle("sec",t==="ozel"); $("tToplu").classList.toggle("sec",t==="toplu"); ozet(); }
+  function ozet(){
+    const s={urunler:sepet,tur};
+    $("sepet").innerHTML=sepet.map((u,i)=>`<div class="urun"><img src="${esc(u.gorsel)}" alt=""><div class="bilgi">${esc(u.ad)}<small>${esc(u.detay)}</small><small>${u.adet} × ${tl(u.fiyat)} = ${tl(u.adet*u.fiyat)}</small></div><button data-sil="${i}" aria-label="Ürünü çıkar">✕</button></div>`).join("")||"<p>Henüz ürün eklenmedi.</p>";
+    $("ozToplam").textContent=tl(toplam(s)); $("ozPesin").textContent=tl(pesin(s));
+  }
+  const otoTur=()=>{ if(!turElle) turSec(sepet.reduce((t,u)=>t+u.adet,0)>=10?"toplu":"ozel"); else ozet(); };
+  $("tOzel").onclick=()=>{turElle=true;turSec("ozel")}; $("tToplu").onclick=()=>{turElle=true;turSec("toplu")};
+  $("ekle").onclick=()=>{
+    const adet=Math.floor(+$("adet").value), fiyat=+$("fiyat").value, ad=$("ad").value.trim();
+    if(!secili||!ad||!(adet>0)||!(fiyat>0)){ $("hata1").textContent="Ürün adı, adet ve fiyatı yaz."; return; }
+    sepet.push({ad,detay:$("detay").value.trim(),adet,fiyat,gorsel:secili});
+    secili=null; $("form").hidden=true; $("detay").value=""; $("fiyat").value=""; $("adet").value=1; $("dosya").value=""; $("hata1").textContent=""; $("hata2").textContent="";
+    otoTur();
+  };
+  $("sepet").onclick=e=>{const b=e.target.closest("[data-sil]"); if(b){sepet.splice(+b.dataset.sil,1); otoTur();}};
+
+  const link=no=>SITE+"siparis.html?no="+no;
+  function waLink(s){
+    let tel=s.tel.replace(/\D/g,""); if(tel.startsWith("0")) tel="9"+tel; else if(tel.length===10) tel="90"+tel;
+    const msg=`Merhaba ${s.musteri}, Boyut Lazer siparişiniz hazır. Aşağıdaki linkten kontrol edip onaylayın:\n${link(s.no)}`;
+    return "https://wa.me/"+tel+"?text="+encodeURIComponent(msg);
+  }
+
+  $("olustur").onclick=async()=>{
+    const musteri=$("musteri").value.trim();
+    if(!musteri||!sepet.length){ $("hata2").textContent="Müşteri adını yaz ve en az bir ürün ekle."; return; }
+    const no=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36).padStart(2,"0")).join("");
+    const s={no,musteri,tel:$("tel").value.trim(),tur,sure:+$("sure").value||5,urunler:sepet};
+    $("olustur").disabled=true;
+    try{ await Depo.ekle(s); }catch(e){ $("hata2").textContent="Kaydedilemedi. İnterneti kontrol edip tekrar deneyin."; return; }
+    finally{ $("olustur").disabled=false; }
+    $("sonuc").innerHTML=`<h2>✅ Link hazır</h2><div class="dugmeler"><a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">WhatsApp'tan gönder</a><a class="btn" href="${esc(link(no))}">Müşteri gözüyle aç</a></div>`;
+    $("sonuc").hidden=false; $("hata2").textContent="";
+    sepet=[]; turElle=false; $("musteri").value=""; $("tel").value=""; turSec("ozel");
+    $("sonuc").scrollIntoView({behavior:"smooth"});
+  };
+
+  function sonrakiAdim(s){
+    if(s.durum==="odeme") return ["uretim",`Ödeme alındı (${tl(pesin(s))})`];
+    if(s.durum==="uretim") return s.tur==="toplu" ? ["kalan","Üretim bitti"] : ["teslim","Teslim ettim"];
+    if(s.durum==="kalan") return ["teslim",`Kalan ${tl(toplam(s)-pesin(s))} alındı, teslim ettim`];
+    return null;
+  }
+  async function ciz(){
+    let liste;
+    try{ liste=await Depo.liste(); }catch(e){ $("siparisler").innerHTML="<p>Siparişler alınamadı. Sayfayı yenileyin.</p>"; return; }
+    $("siparisler").innerHTML=liste.map(s=>{
+      const d=DURUMLAR[s.durum], n=sonrakiAdim(s);
+      return `<div class="kart"><div class="satir"><b>${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
+        <small>${esc(s.urunler.map(u=>u.adet+"× "+u.ad).join(", "))}</small>
+        <div class="satir"><span>${s.tur==="toplu"?"Toplu":"Kişiye özel"} · ${tarih(s.olusturma)}</span><b>${tl(toplam(s))}</b></div>
+        ${s.onay_ad?`<small>Onaylayan: ${esc(s.onay_ad)}, ${tarih(s.onay_zaman)}</small>`:""}
+        <div class="dugmeler">${n?`<button class="sari" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</button>`:""}
+        <a class="btn" href="${esc(link(s.no))}">Aç</a>
+        ${s.durum==="onay"?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">Tekrar gönder</a>`:""}
+        ${["onay","odeme"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
+    }).join("")||`<p>Henüz sipariş yok.</p>`;
+  }
+  $("siparisler").onclick=async e=>{
+    const b=e.target.closest("[data-durum]"); if(!b) return;
+    if(b.dataset.durum==="iptal" && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
+    b.disabled=true;
+    try{ await Depo.guncelle(b.dataset.no,{durum:b.dataset.durum}); }catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
+    ciz();
+  };
+  function sekme(yeni){ $("yeni").hidden=!yeni; $("liste").hidden=yeni; $("sYeni").classList.toggle("sec",yeni); $("sListe").classList.toggle("sec",!yeni); if(!yeni) ciz(); }
+  $("sYeni").onclick=()=>sekme(true); $("sListe").onclick=()=>sekme(false);
+  Depo.iban().then(i=>{ $("ibanAd").value=i.ad||""; $("ibanNo").value=i.no||""; }).catch(()=>{});
+  $("ibanKaydet").onclick=()=>{Depo.ibanKaydet({ad:$("ibanAd").value.trim(),no:$("ibanNo").value.trim()}).then(()=>$("ibanMesaj").textContent="Kaydedildi.").catch(()=>$("ibanMesaj").textContent="Kaydedilemedi.");};
+  ozet();
+})();
+</script>
+</body>
+</html>
