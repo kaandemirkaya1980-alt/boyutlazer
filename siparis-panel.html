@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Boyut Lazer – Sipariş Paneli</title>
-<link rel="stylesheet" href="siparis.css?v=5">
+<link rel="manifest" href="panel.webmanifest">
+<link rel="apple-touch-icon" href="gorseller/simge/simge-192.png">
+<link rel="stylesheet" href="siparis.css?v=6">
 </head>
 <body>
 <main>
@@ -13,6 +15,8 @@
   <nav id="ust" hidden></nav>
   <div id="kapali" class="kart" hidden></div>
   <div id="uyg" hidden>
+    <button class="tam" id="bildirimAc" style="margin:0 0 12px">🔔 Dekont bildirimlerini aç</button>
+    <p class="hata" id="bildirimMesaj" role="status" style="margin:0 0 8px"></p>
     <div class="ikili sekme"><button id="sYeni" class="sec">Yeni sipariş</button><button id="sListe">Siparişler</button></div>
 
     <section id="yeni" style="margin-top:12px">
@@ -59,7 +63,7 @@
     </section>
 
     <section id="liste" hidden style="margin-top:12px">
-      <details class="kart"><summary>IBAN bilgim (müşteri onaylayınca görür)</summary>
+      <details class="kart"><summary>IBAN bilgim (müşteri sipariş linkinde görür)</summary>
         <label for="ibanAd">Hesap sahibi</label><input id="ibanAd">
         <label for="ibanNo">IBAN</label><input id="ibanNo" placeholder="TR.. .... .... .... .... .... ..">
         <button class="tam" id="ibanKaydet">Kaydet</button>
@@ -69,7 +73,7 @@
     </section>
   </div>
 </main>
-<script src="siparis-ortak.js?v=5"></script>
+<script src="siparis-ortak.js?v=6"></script>
 <script src="panel-menu.js?v=5"></script>
 <script>
 (async function(){
@@ -80,6 +84,27 @@
   try{ y=await Depo.yetki(); if(!y.siparis) return kapat("Bu hesabın sipariş panelini kullanma yetkisi yok."); }
   catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+girisLinki:'Bağlantı kurulamadı. İnternetinizi kontrol edin.<p><button class="sari tam" onclick="location.reload()">Tekrar dene</button></p>'); }
   $("uyg").hidden=false; panelMenu(y,"siparis");
+
+  // dekont yüklenince telefona bildirim (iPhone'da panel ana ekrana eklenmiş olmalı)
+  const destek="serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if(destek) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const abone=async()=>{
+    const r=await navigator.serviceWorker.ready;
+    let a=await r.pushManager.getSubscription();
+    if(!a){
+      const k=(await Depo.bildirimAnahtari()).replace(/-/g,"+").replace(/_/g,"/");
+      a=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k),c=>c.charCodeAt(0))});
+    }
+    await Depo.aboneEkle(a.toJSON());
+    $("bildirimAc").hidden=true; $("bildirimMesaj").textContent="";
+  };
+  if(destek && Notification.permission==="granted") abone().catch(()=>{});
+  $("bildirimAc").onclick=async()=>{
+    const m=t=>{$("bildirimMesaj").textContent=t};
+    if(!destek) return m("Bu tarayıcıda bildirim yok. iPhone'da: Paylaş → Ana Ekrana Ekle, sonra oradan açın.");
+    if(await Notification.requestPermission()!=="granted") return m("Bildirim izni verilmedi. Telefon ayarlarından açabilirsiniz.");
+    try{ await abone(); m("Bildirimler açık ✓"); }catch(e){ m("Açılamadı. İnterneti kontrol edip tekrar deneyin."); }
+  };
   if(!y.sahip) document.querySelector("#liste details").hidden=true; // IBAN'ı yalnız sahip değiştirir
 
   // ürün listesi ana sayfadan okunur, ikinci kez yazılmaz
@@ -149,10 +174,16 @@
   $("sepet").onclick=e=>{const b=e.target.closest("[data-sil]"); if(b){sepet.splice(+b.dataset.sil,1); otoTur();}};
 
   const link=no=>SITE+"siparis.html?no="+no;
-  function waLink(s){
+  function waLink(s,hatirlat){
     let tel=s.tel.replace(/\D/g,""); if(tel.startsWith("0")) tel="9"+tel; else if(tel.length===10) tel="90"+tel;
-    const msg=`Merhaba ${s.musteri}, Boyut Lazer siparişiniz hazır. Aşağıdaki linkten kontrol edip onaylayın:\n${link(s.no)}`;
+    const msg=`Merhaba ${s.musteri}, ${hatirlat?"Boyut Lazer siparişinizin ödemesini bekliyoruz.":"Boyut Lazer siparişiniz hazır."} Linkten kontrol edin, ödemeyi yapıp dekontu yükleyin:\n${link(s.no)}`;
     return "https://wa.me/"+tel+"?text="+encodeURIComponent(msg);
+  }
+
+  function hazirLink(s){
+    const ek=s.tur==="toplu"?` Teslimde kalan ${tl(toplam(s)-pesin(s))} ödenecek.`:"";
+    const msg=`Merhaba ${s.musteri}, Boyut Lazer siparişiniz (No: ${siparisNo(s)}) hazır. Teslim için bize yazabilirsiniz.${ek}`;
+    return waLink(s).split("?")[0]+"?text="+encodeURIComponent(msg);
   }
 
   $("olustur").onclick=async()=>{
@@ -163,44 +194,60 @@
     $("olustur").disabled=true;
     try{ await Depo.ekle(s); }catch(e){ $("hata2").textContent="Kaydedilemedi. İnterneti kontrol edip tekrar deneyin."; return; }
     finally{ $("olustur").disabled=false; }
-    $("sonuc").innerHTML=`<h2>✅ Link hazır</h2><p>Sipariş listeye <b>Onay bekliyor</b> olarak eklendi (No: ${siparisNo(s)}).</p><div class="dugmeler"><button type="button" id="listeyeGit">Siparişlerde gör</button><a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">WhatsApp'tan gönder</a><a class="btn" href="${esc(link(no))}">Müşteri gözüyle aç</a></div>`;
+    $("sonuc").innerHTML=`<h2>✅ Link hazır</h2><p>Sipariş listeye <b>Ödeme bekliyor</b> olarak eklendi (No: ${siparisNo(s)}).</p><div class="dugmeler"><button type="button" id="listeyeGit">Siparişlerde gör</button><a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">WhatsApp'tan gönder</a><a class="btn" href="${esc(link(no))}">Müşteri gözüyle aç</a></div>`;
     $("sonuc").hidden=false; $("hata2").textContent=""; $("listeyeGit").onclick=()=>sekme(false);
     sepet=[]; turElle=false; $("musteri").value=""; $("tel").value=""; turSec("ozel");
     $("sonuc").scrollIntoView({behavior:"smooth"});
   };
 
   function sonrakiAdim(s){
-    if(s.durum==="odeme") return ["uretim",`Ödeme alındı (${tl(pesin(s))})`];
-    if(s.durum==="uretim") return s.tur==="toplu" ? ["kalan","Üretim bitti"] : ["teslim","Teslim ettim"];
+    if(s.durum==="kontrol") return ["uretim",`Ödeme alındı (${tl(pesin(s))})`];
+    if(s.durum==="uretim") return [s.tur==="toplu"?"kalan":"hazir","Hazır, haber ver"];
+    if(s.durum==="hazir") return ["teslim","Teslim ettim"];
     if(s.durum==="kalan") return ["teslim",`Kalan ${tl(toplam(s)-pesin(s))} alındı, teslim ettim`];
     return null;
   }
-  const acik=new Set(["onay","odeme","uretim","kalan"]);
+  const acik=new Set(["onay","kontrol","uretim","hazir","kalan"]);
   $("siparisler").addEventListener("toggle",e=>{ const g=e.target.dataset.g; if(g) e.target.open?acik.add(g):acik.delete(g); },true);
   async function ciz(){
     let liste;
     try{ liste=await Depo.liste(); }catch(e){ $("siparisler").innerHTML="<p>Siparişler alınamadı. Sayfayı yenileyin.</p>"; return; }
     const kart=s=>{
       const d=DURUMLAR[s.durum], n=sonrakiAdim(s);
+      const haber=n&&n[1]==="Hazır, haber ver";
       return `<div class="kart"><div class="satir"><b>${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
         <div style="text-align:right;font-weight:800;color:#ffc428">No: ${siparisNo(s)}</div>
         <small>${esc(s.urunler.map(u=>u.adet+"× "+u.ad).join(", "))}</small>
         <div class="satir"><span>${s.tur==="toplu"?"Toplu":"Kişiye özel"} · ${tarih(s.olusturma)}</span><b>${tl(toplam(s))}</b></div>
         ${s.onay_ad?`<small>Onaylayan: ${esc(s.onay_ad)}, ${tarih(s.onay_zaman)}</small>`:""}
-        <div class="dugmeler">${n?`<button class="sari" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</button>`:""}
+        <div class="dugmeler">${!n?"":haber?`<a class="btn sari" target="_blank" rel="noopener" href="${esc(hazirLink(s))}" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</a>`:`<button class="sari" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</button>`}
+        ${["hazir","kalan"].includes(s.durum)?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(hazirLink(s))}">Tekrar haber ver</a>`:""}
         <a class="btn" href="${esc(link(s.no))}">Aç</a>
-        ${s.durum==="onay"?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s))}">Tekrar gönder</a>`:""}
-        ${["onay","odeme"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
+        ${s.durum==="onay"?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s,true))}">Hatırlat</a>`:""}
+        ${s.durum==="kontrol"?`<button data-dekont="${s.no}">Dekontu gör</button><button data-geri="${s.no}">Dekont geçersiz</button>`:""}
+        ${["onay","kontrol"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
     };
     $("siparisler").innerHTML=Object.keys(DURUMLAR).map(k=>{
       const g=liste.filter(s=>s.durum===k);
-      if(k==="kalan" && !g.length) return ""; // yalnız toplu siparişlerde oluşur
+      if((k==="kalan"||k==="hazir") && !g.length) return "";
       return `<details class="grup" data-g="${k}" style="--r:${DURUMLAR[k].renk}"${acik.has(k)?" open":""}><summary>${DURUMLAR[k].ad}<b>${g.length}</b></summary>${g.map(kart).join("")||'<p class="yok">Bu grupta sipariş yok.</p>'}</details>`;
     }).join("");
   }
   const yenile=()=>{ if(!document.hidden && !$("liste").hidden && !$("siparisler").textContent.includes("Emin misin?")) ciz(); };
   setInterval(yenile,15000); document.addEventListener("visibilitychange",yenile); addEventListener("pageshow",yenile);
   $("siparisler").onclick=async e=>{
+    const u=e.target.closest("[data-geri]"), dk=e.target.closest("[data-dekont]");
+    if(dk){
+      const pencere=window.open("");
+      try{ const veri=await Depo.dekont(dk.dataset.dekont), url=URL.createObjectURL(await (await fetch(veri)).blob()); pencere.location=url; }
+      catch(x){ if(pencere) pencere.close(); dk.textContent="Açılamadı, tekrar dene"; }
+      return;
+    }
+    if(u){
+      u.disabled=true;
+      try{ await Depo.guncelle(u.dataset.geri,{durum:"onay"}); }catch(x){ u.disabled=false; u.textContent="Olmadı, tekrar dene"; return; }
+      return ciz();
+    }
     const b=e.target.closest("[data-durum]"); if(!b) return;
     if(b.dataset.durum==="iptal" && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
     b.disabled=true;

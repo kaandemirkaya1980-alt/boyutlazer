@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Boyut Lazer – Sipariş Onayı</title>
-<link rel="stylesheet" href="siparis.css?v=5">
+<link rel="stylesheet" href="siparis.css?v=6">
 </head>
 <body>
 <main>
@@ -13,7 +13,7 @@
   <div id="icerik"></div>
 </main>
 <div class="buyut" id="buyut" role="dialog" aria-label="Ürün görseli" hidden><button type="button">✕ Kapat</button><img alt=""></div>
-<script src="siparis-ortak.js?v=5"></script>
+<script src="siparis-ortak.js?v=6"></script>
 <script>
 (function(){
   const no=new URLSearchParams(location.search).get("no");
@@ -22,6 +22,18 @@
     $("buyut").querySelector("img").src=g.src; $("buyut").hidden=false; document.body.style.overflow="hidden";
   });
   $("buyut").onclick=()=>{ $("buyut").hidden=true; document.body.style.overflow=""; };
+  const oku=d=>new Promise((tamam,hata)=>{const r=new FileReader(); r.onload=()=>tamam(r.result); r.onerror=hata; r.readAsDataURL(d);});
+  // fotoğraf küçültülür, PDF olduğu gibi gider (en çok 2 MB)
+  async function dekontOku(d){
+    if(d.type==="application/pdf"){ if(d.size>2e6) throw new Error("PDF 2 MB'tan büyük. Ekran görüntüsü yükleyin."); return oku(d); }
+    const img=new Image(), url=URL.createObjectURL(d);
+    try{ img.src=url; await img.decode(); }catch(e){ throw new Error("Bu dosya açılamadı. Fotoğraf ya da PDF yükleyin."); }
+    finally{ URL.revokeObjectURL(url); }
+    const o=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+    c.width=img.naturalWidth*o; c.height=img.naturalHeight*o; const g=c.getContext("2d");
+    g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",.8);
+  }
   async function ciz(){
     let s=null;
     try{ if(no) s=await Depo.getir(no); }catch(e){ $("icerik").innerHTML=`<div class="kart">Bağlantı kurulamadı. İnternetinizi kontrol edip sayfayı yenileyin.</div>`; return; }
@@ -32,20 +44,18 @@
     let alt;
     if(s.durum==="onay"){
       alt=`<div class="kart"><h2>Şartlar</h2><ul>${sartlar(s).map(x=>`<li>${x}</li>`).join("")}</ul></div>
-      <form class="kart" id="onayForm"><h2>Siparişi onayla</h2>
-        <label for="ad">Adınız soyadınız</label><input id="ad" autocomplete="name">
-        <div class="ikili" style="margin-top:12px"><button class="sari" id="btn" disabled>Onaylıyorum</button><button type="button" class="kirmizi" id="red">İptal</button></div>
-        <p class="hata" id="hata" role="alert"></p></form>`;
-    } else if(s.durum==="odeme"){
-      const dekont=`Merhaba, ${s.onay_ad} adına siparişimi onayladım (No: ${siparisNo(s)}). ${tl(pesin(s))} ödemenin dekontunu gönderiyorum.`;
-      alt=`<div class="kart"><h2>✅ Siparişiniz onaylandı</h2><p>Üretime başlayabilmemiz için aşağıdaki tutarı gönderin.</p>
+      <div class="kart"><h2>1. Ödemeyi gönderin</h2>
         <div class="buyuk">${tl(pesin(s))}</div>
         <label>Hesap sahibi</label><div>${esc(ib.ad||"IBAN bilgisini WhatsApp'tan isteyin")}</div>
         <label>IBAN</label><div class="iban">${esc(ib.no||"—")}</div>
-        ${ib.no?`<button class="tam" id="kopya">IBAN'ı kopyala</button>`:""}
-        <a class="btn tam yesil" target="_blank" rel="noopener" href="https://wa.me/${WA_NO}?text=${encodeURIComponent(dekont)}">Dekontu WhatsApp'tan gönder</a></div>`;
+        ${ib.no?`<button class="tam" id="kopya">IBAN'ı kopyala</button>`:""}</div>
+      <form class="kart" id="onayForm"><h2>2. Dekontu yükleyip onaylayın</h2>
+        <label for="ad">Adınız soyadınız</label><input id="ad" autocomplete="name">
+        <label for="dekont">Dekont (fotoğraf, ekran görüntüsü ya da PDF)</label><input id="dekont" type="file" accept="image/*,application/pdf">
+        <div class="ikili" style="margin-top:12px"><button class="sari" id="btn" disabled>Ödedim, onaylıyorum</button><button type="button" class="kirmizi" id="red">İptal</button></div>
+        <p class="hata" id="hata" role="alert"></p></form>`;
     } else {
-      const m={uretim:"Ödemeniz alındı, siparişiniz üretimde.",kalan:`Siparişiniz hazır. Teslim sırasında kalan ${tl(kalan)} ödenecek.`,teslim:"Siparişiniz teslim edildi. Bizi tercih ettiğiniz için teşekkürler."}[s.durum];
+      const m={kontrol:"✅ Dekontunuz alındı. Ödemeyi kontrol edip üretime başlayacağız.",uretim:"Ödemeniz alındı, siparişiniz üretimde.",hazir:"🎉 Siparişiniz hazır.",kalan:`Siparişiniz hazır. Teslim sırasında kalan ${tl(kalan)} ödenecek.`,teslim:"Siparişiniz teslim edildi. Bizi tercih ettiğiniz için teşekkürler."}[s.durum];
       alt=`<div class="kart">${m}</div>`;
     }
     $("icerik").innerHTML=`<div class="kart"><div class="satir"><b>Sayın ${esc(s.musteri)}</b><span class="rozet" style="background:${d.renk}">${d.ad}</span></div>
@@ -56,16 +66,25 @@
       <div class="satir"><span>Teslim süresi</span><span>Ödemeden sonra ${s.sure} gün</span></div></div>${alt}`;
     const f=$("onayForm");
     if(f){
-      const tamam=()=>$("ad").value.trim().length>=3;
-      const yanitla=async onay=>{
-        $("btn").disabled=$("red").disabled=true;
-        try{ await Depo.yanitla(s.no,$("ad").value.trim(),onay); }
-        catch(x){ $("btn").disabled=!tamam(); $("red").disabled=false; $("hata").textContent="Gönderilemedi, tekrar deneyin."; return; }
+      let dekont="";
+      const tamam=()=>$("ad").value.trim().length>=3 && !!dekont;
+      const hata=m=>{ $("hata").textContent=m; };
+      $("ad").oninput=()=>{$("btn").disabled=!tamam()};
+      $("dekont").onchange=async()=>{
+        dekont=""; $("btn").disabled=true; hata("");
+        const d=$("dekont").files[0]; if(!d) return;
+        try{ dekont=await dekontOku(d); }catch(x){ hata(x.message); }
+        $("btn").disabled=!tamam();
+      };
+      const gonder=async is=>{
+        $("btn").disabled=$("red").disabled=true; hata("");
+        let oldu=false;
+        try{ oldu=await is(); }catch(x){}
+        if(!oldu){ $("btn").disabled=!tamam(); $("red").disabled=false; hata("Gönderilemedi. Sayfayı yenileyip tekrar deneyin."); return; }
         await ciz(); window.scrollTo(0,document.body.scrollHeight);
       };
-      f.oninput=()=>{$("btn").disabled=!tamam()};
-      f.onsubmit=e=>{e.preventDefault(); if(tamam()) yanitla(true);};
-      $("red").onclick=()=>{ if($("red").textContent==="Emin misiniz?") yanitla(false); else $("red").textContent="Emin misiniz?"; };
+      f.onsubmit=e=>{e.preventDefault(); if(tamam()) gonder(()=>Depo.odemeBildir(s.no,$("ad").value.trim(),dekont));};
+      $("red").onclick=()=>{ if($("red").textContent==="Emin misiniz?") gonder(()=>Depo.yanitla(s.no,"",false)); else $("red").textContent="Emin misiniz?"; };
     }
     const k=$("kopya");
     if(k) k.onclick=()=>navigator.clipboard.writeText(ib.no.replace(/\s/g,"")).then(()=>k.textContent="Kopyalandı ✓").catch(()=>k.textContent="Kopyalanamadı, elle seçin");
