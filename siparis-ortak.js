@@ -24,16 +24,19 @@ async function cagir(yol, { method = "GET", govde, giris = true, prefer } = {}) 
   return m ? JSON.parse(m) : null;
 }
 
+// eski sayfadan onaylanmış siparişler ("odeme") yeni akışta ödeme bekliyor sayılır
+const yeniDurum = s => (s && s.durum === "odeme" ? { ...s, durum: "onay" } : s);
+
 const Depo = {
   bildirimAnahtari: async () => (await (await fetch(SB + "/functions/v1/dekont-bildir", { cache: "no-store" })).json()).anahtar,
   aboneEkle: a => cagir("/rest/v1/bildirim_abone", { method: "POST", govde: { uc: a.endpoint, veri: a }, prefer: "resolution=merge-duplicates,return=minimal" }),
   yetki: () => cagir("/rest/v1/rpc/yetki", { method: "POST", govde: {} }),
-  liste: () => cagir("/rest/v1/siparisler?select=*&order=olusturma.desc&limit=100"),
+  liste: async () => (await cagir("/rest/v1/siparisler?select=*&order=olusturma.desc&limit=100")).map(yeniDurum),
   ekle: s => cagir("/rest/v1/siparisler", { method: "POST", govde: s, prefer: "return=minimal" }),
   guncelle: (no, d) => cagir("/rest/v1/siparisler?no=eq." + encodeURIComponent(no), { method: "PATCH", govde: d, prefer: "return=minimal" }),
   iban: async () => ((await cagir("/rest/v1/ayarlar?select=deger&anahtar=eq.iban"))[0] || {}).deger || {},
   ibanKaydet: v => cagir("/rest/v1/ayarlar", { method: "POST", govde: { anahtar: "iban", deger: v }, prefer: "resolution=merge-duplicates,return=minimal" }),
-  getir: no => cagir("/rest/v1/rpc/siparis_getir", { method: "POST", govde: { p_no: no }, giris: false }),
+  getir: async no => yeniDurum(await cagir("/rest/v1/rpc/siparis_getir", { method: "POST", govde: { p_no: no }, giris: false })),
   odemeBildir: (no, ad, dekont) => cagir("/rest/v1/rpc/siparis_odeme", { method: "POST", govde: { p_no: no, p_ad: ad, p_dekont: dekont }, giris: false }),
   dekont: async no => ((await cagir("/rest/v1/dekontlar?select=veri&no=eq." + encodeURIComponent(no)))[0] || {}).veri,
   yanitla: (no, ad, onay) => cagir("/rest/v1/rpc/siparis_yanitla", { method: "POST", govde: { p_no: no, p_ad: ad, p_onay: onay }, giris: false })
