@@ -29,11 +29,12 @@ const yeniDurum = s => (s && s.durum === "odeme" ? { ...s, durum: "onay" } : s);
 
 const Depo = {
   bildirimAnahtari: async () => (await (await fetch(SB + "/functions/v1/dekont-bildir", { cache: "no-store" })).json()).anahtar,
-  aboneEkle: a => cagir("/rest/v1/bildirim_abone", { method: "POST", govde: { uc: a.endpoint, veri: a }, prefer: "resolution=merge-duplicates,return=minimal" }),
+  aboneEkle: a => cagir("/rest/v1/bildirim_abone", { method: "POST", govde: { uc: a.endpoint, veri: a, user_id: JSON.parse(atob(oturum().a.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub }, prefer: "resolution=merge-duplicates,return=minimal" }),
   yetki: () => cagir("/rest/v1/rpc/yetki", { method: "POST", govde: {} }),
   liste: async () => (await cagir("/rest/v1/siparisler?select=*&order=olusturma.desc&limit=100")).map(yeniDurum),
   ekle: s => cagir("/rest/v1/siparisler", { method: "POST", govde: s, prefer: "return=minimal" }),
-  guncelle: (no, d) => cagir("/rest/v1/siparisler?no=eq." + encodeURIComponent(no), { method: "PATCH", govde: d, prefer: "return=minimal" }),
+  // yalnız sipariş hâlâ kartta görünen durumdaysa değiştirir; false: bu arada değişmiş
+  guncelle: async (no, d, eski) => (await cagir("/rest/v1/siparisler?no=eq." + encodeURIComponent(no) + "&durum=" + (eski === "onay" ? "in.(onay,odeme)" : "eq." + eski), { method: "PATCH", govde: d, prefer: "return=representation" })).length > 0,
   iban: async () => ((await cagir("/rest/v1/ayarlar?select=deger&anahtar=eq.iban"))[0] || {}).deger || {},
   ibanKaydet: v => cagir("/rest/v1/ayarlar", { method: "POST", govde: { anahtar: "iban", deger: v }, prefer: "resolution=merge-duplicates,return=minimal" }),
   getir: async no => yeniDurum(await cagir("/rest/v1/rpc/siparis_getir", { method: "POST", govde: { p_no: no }, giris: false })),

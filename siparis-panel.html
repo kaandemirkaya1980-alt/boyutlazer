@@ -201,6 +201,7 @@
   };
 
   function sonrakiAdim(s){
+    if(s.durum==="onay") return ["uretim",`Ödeme alındı (${tl(pesin(s))})`,true]; // dekont siteye yüklenmeden de ödenebilir
     if(s.durum==="kontrol") return ["uretim",`Ödeme alındı (${tl(pesin(s))})`];
     if(s.durum==="uretim") return [s.tur==="toplu"?"kalan":"hazir","Hazır, haber ver"];
     if(s.durum==="hazir") return ["teslim","Teslim ettim"];
@@ -220,12 +221,12 @@
         <small>${esc(s.urunler.map(u=>u.adet+"× "+u.ad).join(", "))}</small>
         <div class="satir"><span>${s.tur==="toplu"?"Toplu":"Kişiye özel"} · ${tarih(s.olusturma)}</span><b>${tl(toplam(s))}</b></div>
         ${s.onay_ad?`<small>Onaylayan: ${esc(s.onay_ad)}, ${tarih(s.onay_zaman)}</small>`:""}
-        <div class="dugmeler">${!n?"":haber?`<a class="btn sari" target="_blank" rel="noopener" href="${esc(hazirLink(s))}" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</a>`:`<button class="sari" data-no="${s.no}" data-durum="${n[0]}">${n[1]}</button>`}
+        <div class="dugmeler">${!n?"":haber?`<a class="btn sari" target="_blank" rel="noopener" href="${esc(hazirLink(s))}" data-no="${s.no}" data-eski="${s.durum}" data-durum="${n[0]}">${n[1]}</a>`:`<button class="${n[2]?"":"sari"}" data-no="${s.no}" data-eski="${s.durum}" data-durum="${n[0]}"${n[2]?" data-sor":""}>${n[1]}</button>`}
         ${["hazir","kalan"].includes(s.durum)?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(hazirLink(s))}">Tekrar haber ver</a>`:""}
         <a class="btn" href="${esc(link(s.no))}">Aç</a>
         ${s.durum==="onay"?`<a class="btn yesil" target="_blank" rel="noopener" href="${esc(waLink(s,true))}">Hatırlat</a>`:""}
         ${s.durum==="kontrol"?`<button data-dekont="${s.no}">Dekontu gör</button><button data-geri="${s.no}">Dekont geçersiz</button>`:""}
-        ${["onay","kontrol"].includes(s.durum)?`<button data-no="${s.no}" data-durum="iptal">İptal</button>`:""}</div></div>`;
+        ${["onay","kontrol"].includes(s.durum)?`<button data-no="${s.no}" data-eski="${s.durum}" data-durum="iptal" data-sor>İptal</button>`:""}</div></div>`;
     };
     $("siparisler").innerHTML=Object.keys(DURUMLAR).map(k=>{
       const g=liste.filter(s=>s.durum===k);
@@ -245,13 +246,13 @@
     }
     if(u){
       u.disabled=true;
-      try{ await Depo.guncelle(u.dataset.geri,{durum:"onay"}); }catch(x){ u.disabled=false; u.textContent="Olmadı, tekrar dene"; return; }
+      try{ if(!await Depo.guncelle(u.dataset.geri,{durum:"onay"},"kontrol")) alert("Sipariş bu arada değişti. Liste yenilendi."); }catch(x){ u.disabled=false; u.textContent="Olmadı, tekrar dene"; return; }
       return ciz();
     }
     const b=e.target.closest("[data-durum]"); if(!b) return;
-    if(b.dataset.durum==="iptal" && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
+    if("sor" in b.dataset && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
     b.disabled=true;
-    try{ await Depo.guncelle(b.dataset.no,{durum:b.dataset.durum}); }catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
+    try{ if(!await Depo.guncelle(b.dataset.no,{durum:b.dataset.durum},b.dataset.eski)) alert("Sipariş bu arada değişti. Liste yenilendi."); }catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
     ciz();
   };
   function sekme(yeni){ $("yeni").hidden=!yeni; $("liste").hidden=yeni; $("sYeni").classList.toggle("sec",yeni); $("sListe").classList.toggle("sec",!yeni); if(!yeni) ciz(); }
