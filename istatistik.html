@@ -71,7 +71,7 @@
     <div class="alt"><button id="yenile">Yenile</button><button id="cikis">Çıkış yap</button></div>
   </section>
 </main>
-<script src="panel-menu.js?v=5"></script>
+<script src="panel-menu.js?v=6"></script>
 <script>
   const URL_="https://evgbhtruknidqgtnhfij.supabase.co", KEY="sb_publishable_XQWv_J2WvNse4CRw1wO70Q_XhGcy8ni";
   const $=id=>document.getElementById(id);
@@ -112,7 +112,8 @@
       }
       veri=await rpc("istatistik");
       localStorage.setItem("bl_sahip","1"); // bu cihaz ziyaretçi sayılmasın
-      if(y.siparis && new URLSearchParams(location.search).get("donus")==="siparis") return location.replace("siparis-panel.html");
+      const donus=new URLSearchParams(location.search).get("donus");
+      if(y.siparis && (donus==="siparis"||donus==="lazer")) return location.replace(donus==="siparis"?"siparis-panel.html":"lazer.html");
       panelMenu(y,"istatistik"); $("giris").hidden=true; $("bekle").hidden=true; $("panel").hidden=false; $("hata").textContent=""; ciz();
     }catch(e){
       if(e.oturum) return girisGoster("Oturum süresi doldu, tekrar giriş yap.");

@@ -89,7 +89,13 @@
     const k=$("kopya");
     if(k) k.onclick=()=>navigator.clipboard.writeText(ib.no.replace(/\s/g,"")).then(()=>k.textContent="Kopyalandı ✓").catch(()=>k.textContent="Kopyalanamadı, elle seçin");
   }
-  ciz();
+  // atölyenin siparişe eklediği ışıklı önizleme (varsa)
+  ciz().then(async()=>{
+    try{
+      const v=await cagir("/rest/v1/rpc/siparis_onizleme",{method:"POST",govde:{p_no:no},giris:false});
+      if(v && /^data:image\/jpeg;base64,/.test(v)) $("icerik").insertAdjacentHTML("beforeend",`<div class="kart"><h2>Ürününüzün ışıklı önizlemesi</h2><div class="urun"><img src="${esc(v)}" alt="Işıklı önizleme" style="width:100%;height:auto"></div></div>`);
+    }catch(e){}
+  });
 })();
 </script>
 </body>

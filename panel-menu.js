@@ -5,6 +5,7 @@ function panelMenu(y, aktif) {
   if (y.sahip) sekmeler.push(["onay.html", "onay", "✅ Onay" + (y.bekleyen ? " (" + y.bekleyen + ")" : "")]);
   sekmeler.push(["istatistik.html", "istatistik", "📊 İstatistik"]);
   if (y.siparis) sekmeler.push(["siparis-panel.html", "siparis", "🧾 Siparişler"]);
+  if (y.siparis) sekmeler.push(["lazer.html", "lazer", "🔥 Lazer BMP"]);
   nav.style.cssText = "display:grid;grid-template-columns:repeat(" + sekmeler.length + ",1fr);gap:6px;margin-bottom:12px";
   nav.innerHTML = sekmeler.map(function (s) {
     var sec = s[1] === aktif;

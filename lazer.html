@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boyut Lazer – Lazer BMP</title>
+<link rel="manifest" href="panel.webmanifest">
+<link rel="stylesheet" href="siparis.css?v=6">
+<style>
+  canvas{width:100%;display:block;border-radius:10px;background:#000}
+  #kirp{touch-action:none;cursor:crosshair}
+  input[type=range]{padding:0}
+  .uc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+  .onay{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .onay input{width:auto}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="gorseller/simge/simge-192.png" alt=""><h1>Lazer BMP</h1></header>
+  <nav id="ust" hidden></nav>
+  <div id="kapali" class="kart" hidden></div>
+  <div id="uyg" hidden>
+    <div class="kart">
+      <label for="siparis" style="margin-top:0">Sipariş (isteğe bağlı)</label>
+      <select id="siparis"><option value="">Siparişsiz çalış</option></select>
+      <label for="dosya">Müşteri fotoğrafı (orijinal dosya en iyisi)</label>
+      <input id="dosya" type="file" accept="image/*">
+      <p class="hata" id="durum" role="status"></p>
+    </div>
+
+    <div id="calisma" hidden>
+      <div class="kart">
+        <label for="boy" style="margin-top:0">Boy (cm)</label><input id="boy" type="number" min="3" max="60" value="20" inputmode="numeric">
+        <label for="gorunum">Görünüm</label>
+        <select id="gorunum"><option value="nokta">Noktalı fotoğraf</option><option value="cizgi">Çizgi çizim</option></select>
+        <details style="margin-top:10px"><summary>Düzelt (arka plan hatalıysa)</summary>
+          <div class="ikili secim" style="margin:8px 0"><button id="mSil" class="sec">🧽 Sil</button><button id="mGeri">🖌 Geri getir</button></div>
+          <canvas id="kirp"></canvas>
+          <label for="firca">Fırça boyu</label><input id="firca" type="range" min="5" max="80" value="25">
+          <button class="tam" id="arkaSil">✂️ Arka planı yeniden sil</button>
+        </details>
+        <details style="margin-top:10px"><summary>İnce ayar</summary>
+        <label for="parlaklik">Parlaklık</label><input id="parlaklik" type="range" min="-30" max="30" value="0">
+        <label for="kontrast">Kontrast</label><input id="kontrast" type="range" min="-40" max="60" value="0">
+        <label for="keskinlik">Ayrıntı (keskinlik)</label><input id="keskinlik" type="range" min="0" max="2" step="0.1" value="1">
+        </details>
+        <label class="onay"><input id="ayna" type="checkbox" checked> Aynala (arka yüze kazıma)</label>
+        <label class="onay"><input id="negatif" type="checkbox" checked> Negatif (şeffaf pleksi)</label>
+        <button class="tam sari" id="uret">Yeniden oluştur</button>
+      </div>
+      <div class="kart" id="sonuc" hidden>
+        <h2>Sonuç</h2>
+        <label for="renk" style="margin-top:0">LED rengi</label>
+        <select id="renk"><option value="255,190,90">Sıcak sarı</option><option value="235,240,255">Beyaz</option><option value="255,60,60">Kırmızı</option><option value="70,255,120">Yeşil</option><option value="70,140,255">Mavi</option><option value="230,90,255">Mor</option></select>
+        <canvas id="onizleme" style="margin-top:10px"></canvas>
+        <p id="bilgi"></p>
+        <button class="tam sari" id="bmpIndir">⬇️ BMP indir (lazer)</button>
+        <button class="tam" id="svgIndir">⬇️ Kesim çizgisi indir (SVG)</button>
+        <button class="tam yesil" id="ekle" hidden>Önizlemeyi siparişe ekle</button>
+        <p class="hata" id="mesaj" role="status"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="siparis-ortak.js?v=6"></script>
+<script src="panel-menu.js?v=6"></script>
+<script src="lazer-cekirdek.js?v=4"></script>
+<script>
+(function(){
+  const MP="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  const MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+  const EN_COK=12e6; // telefon belleği
+  const foto=document.createElement("canvas"), maske=document.createElement("canvas");
+  const kirp=$("kirp"), kg=kirp.getContext("2d");
+  let mod="sil", segmenter=null, son=null, ad="tasarim";
+
+  const durum=t=>{ $("durum").textContent=t; };
+  const sayi=(id,alt,ust)=>Math.min(ust,Math.max(alt,Number($(id).value)||alt));
+  const bekle=()=>new Promise(r=>setTimeout(r,30));
+
+  // kazınacak alan: figürün çevresi (kaynak pikselinde), %3 pay
+  function pencere(){
+    const k=Math.min(1,400/Math.max(foto.width,foto.height)), w=Math.round(foto.width*k), h=Math.round(foto.height*k);
+    const c=document.createElement("canvas"); c.width=w; c.height=h;
+    const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(maske,0,0,w,h);
+    const a=g.getImageData(0,0,w,h).data;
+    let x0=w, y0=h, x1=-1, y1=-1;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>127){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+    if(x1<0) return {x:0,y:0,w:foto.width,h:foto.height};
+    const pay=0.03*(y1-y0)/k;
+    return {x:x0/k-pay, y:y0/k-pay, w:(x1-x0+1)/k+2*pay, h:(y1-y0+1)/k+2*pay};
+  }
+  // kaynağın pencereye düşen kısmını hedefe çizer
+  const ciz=(g,kaynak,p,w,h)=>{ const k=w/p.w; g.drawImage(kaynak,-p.x*k,-p.y*k,foto.width*k,foto.height*k); };
+
+  function goster(){
+    if(!foto.width) return;
+    kirp.width=600; kirp.height=Math.round(600*foto.height/foto.width);
+    kg.globalAlpha=.25; kg.drawImage(foto,0,0,kirp.width,kirp.height); kg.globalAlpha=1;
+    const t=document.createElement("canvas"); t.width=kirp.width; t.height=kirp.height;
+    const g=t.getContext("2d"); g.drawImage(foto,0,0,t.width,t.height);
+    g.globalCompositeOperation="destination-in"; g.drawImage(maske,0,0,t.width,t.height);
+    kg.drawImage(t,0,0);
+  }
+
+  function maskeDoldur(){ const g=maske.getContext("2d"); g.globalCompositeOperation="source-over"; g.fillStyle="#000"; g.fillRect(0,0,maske.width,maske.height); }
+
+  async function arkaPlan(){
+    durum("Arka plan siliniyor… (ilk seferde model iner, biraz sürer)");
+    try{
+      if(!segmenter){
+        const v=await import(MP+"/+esm");
+        const dosyalar=await v.FilesetResolver.forVisionTasks(MP+"/wasm");
+        segmenter=await v.ImageSegmenter.createFromOptions(dosyalar,{baseOptions:{modelAssetPath:MODEL},runningMode:"IMAGE",outputConfidenceMasks:true,outputCategoryMask:false});
+      }
+      const s=segmenter.segment(foto), zemin=s.confidenceMasks[0], a=zemin.getAsFloat32Array();
+      const t=document.createElement("canvas"); t.width=zemin.width; t.height=zemin.height;
+      const g=t.getContext("2d"), r=g.createImageData(t.width,t.height);
+      for(let i=0;i<a.length;i++) r.data[i*4+3]=a[i]<0.5?255:0;
+      g.putImageData(r,0,0); s.close();
+      const m=maske.getContext("2d"); m.globalCompositeOperation="source-over";
+      m.clearRect(0,0,maske.width,maske.height); m.drawImage(t,0,0,maske.width,maske.height);
+      durum("Arka plan silindi. Eksik ya da fazla yer varsa fırçayla düzelt.");
+    }catch(e){ console.error(e); maskeDoldur(); durum("Arka plan otomatik silinemedi. Fırçayla silebilirsin."); }
+    goster();
+  }
+
+  $("dosya").onchange=async()=>{
+    const d=$("dosya").files[0]; if(!d) return;
+    const url=URL.createObjectURL(d), img=new Image();
+    try{ img.src=url; await img.decode(); }catch(e){ return durum("Bu dosya açılamadı."); }
+    finally{ URL.revokeObjectURL(url); }
+    const k=Math.min(1,3000/Math.max(img.naturalWidth,img.naturalHeight));
+    foto.width=maske.width=Math.round(img.naturalWidth*k); foto.height=maske.height=Math.round(img.naturalHeight*k);
+    foto.getContext("2d").drawImage(img,0,0,foto.width,foto.height);
+    maskeDoldur();
+    ad=d.name.replace(/\.[^.]+$/,"").slice(0,40)||"tasarim";
+    son=null; $("calisma").hidden=false; $("sonuc").hidden=true; goster();
+    await arkaPlan();
+    await uret();
+  };
+  $("arkaSil").onclick=arkaPlan;
+  [["mSil","sil"],["mGeri","geri"]].forEach(([id,m])=>$(id).onclick=()=>{
+    mod=m; ["mSil","mGeri"].forEach(x=>$(x).classList.toggle("sec",x===id));
+  });
+  document.querySelector("#calisma details").addEventListener("toggle",goster);
+
+  let onceki=null;
+  const nokta=e=>{ const r=kirp.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*foto.width, y:(e.clientY-r.top)/r.height*foto.height, b:foto.width/r.width }; };
+  function boya(a,b){
+    const g=maske.getContext("2d");
+    g.globalCompositeOperation=mod==="sil"?"destination-out":"source-over";
+    g.strokeStyle="#000"; g.lineCap="round"; g.lineWidth=Number($("firca").value)*b.b;
+    g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x+0.01,b.y); g.stroke();
+  }
+  kirp.onpointerdown=e=>{ kirp.setPointerCapture(e.pointerId); onceki=nokta(e); boya(onceki,onceki); goster(); };
+  kirp.onpointermove=e=>{ if(!onceki) return; const n=nokta(e); boya(onceki,n); onceki=n; goster(); };
+  kirp.onpointerup=kirp.onpointercancel=()=>{ onceki=null; };
+
+  const griOku=(g,w,h)=>{ const px=g.getImageData(0,0,w,h).data, r=new Uint8Array(w*h); for(let i=0;i<w*h;i++) r[i]=0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2]; return r; };
+  const alfaOku=(g,w,h)=>{ const px=g.getImageData(0,0,w,h).data, r=new Uint8Array(w*h); for(let i=0;i<w*h;i++) r[i]=px[i*4+3]>127?1:0; return r; };
+  // çizgiler sabit 1200 px yükseklikte bulunur, sonra yumuşak büyütülür
+  function cizgiUret(p,w,h){
+    const H=1200, W=Math.round(H*p.w/p.h), c=document.createElement("canvas"); c.width=W; c.height=H;
+    const g=c.getContext("2d",{willReadFrequently:true}); ciz(g,foto,p,W,H);
+    const gri=griOku(g,W,H); g.clearRect(0,0,W,H); ciz(g,maske,p,W,H);
+    const cz=Lazer.cizgi(gri,alfaOku(g,W,H),W,H,Number($("keskinlik").value));
+    const r=g.createImageData(W,H); for(let i=0;i<W*H;i++) r.data[i*4+3]=cz[i]*255;
+    g.putImageData(r,0,0);
+    const buyuk=document.createElement("canvas"); buyuk.width=w; buyuk.height=h;
+    const b=buyuk.getContext("2d",{willReadFrequently:true}); b.imageSmoothingQuality="high"; b.drawImage(c,0,0,w,h);
+    return alfaOku(b,w,h);
+  }
+
+  async function uret(){
+    $("uret").disabled=true; $("uret").textContent="İşleniyor…"; $("mesaj").textContent=""; await bekle();
+    try{
+      const p=pencere(), mmH=sayi("boy",3,60)*10, mmW=Math.round(mmH*p.w/p.h);
+      let dpi=300;
+      const buyuk=mmW*mmH/645.16*dpi*dpi;
+      if(buyuk>EN_COK) dpi=Math.floor(dpi*Math.sqrt(EN_COK/buyuk));
+      const w=Math.round(mmW/25.4*dpi), h=Math.round(mmH/25.4*dpi);
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      const g=c.getContext("2d",{willReadFrequently:true}); g.imageSmoothingQuality="high";
+      ciz(g,foto,p,w,h);
+      const gri=griOku(g,w,h);
+      g.clearRect(0,0,w,h); ciz(g,maske,p,w,h);
+      const ic=alfaOku(g,w,h);
+      let kazi;
+      if($("gorunum").value==="cizgi") kazi=cizgiUret(p,w,h);
+      else{
+        const seviye=Lazer.tonla(gri,w,h,{parlaklik:Number($("parlaklik").value),kontrast:Number($("kontrast").value),keskinlik:Number($("keskinlik").value)});
+        const neg=$("negatif").checked;
+        for(let i=0;i<w*h;i++) seviye[i]=ic[i]?(neg?seviye[i]:1-seviye[i]):0;
+        kazi=Lazer.stucki(seviye,w,h);
+      }
+      for(let i=0;i<w*h;i++) kazi[i]&=ic[i];
+      son={kazi,ic,w,h,dpi,mmW,mmH};
+      $("sonuc").hidden=false; onizle();
+      $("bilgi").textContent=`${mmW} × ${mmH} mm · ${dpi} DPI · ${w} × ${h} piksel · RDWorks satır aralığı ${(25.4/dpi).toFixed(3)} mm`+(dpi<300?" (büyük ölçü olduğu için DPI düşürüldü)":"");
+      $("sonuc").scrollIntoView({behavior:"smooth"});
+    }catch(e){ console.error(e); durum("İşlenemedi. Daha küçük ölçü ya da DPI dene."); }
+    $("uret").disabled=false; $("uret").textContent="Yeniden oluştur";
+  }
+  $("uret").onclick=uret;
+  ["gorunum","boy"].forEach(i=>$(i).onchange=uret);
+
+  function onizle(){
+    const {kazi,ic,w,h}=son, k=Math.max(1,Math.ceil(Math.max(w,h)/1100)), W=Math.floor(w/k), H=Math.floor(h/k);
+    const yog=new Float32Array(W*H), govde=new Float32Array(W*H);
+    for(let y=0;y<H*k;y++) for(let x=0;x<W*k;x++){ const i=Math.floor(y/k)*W+Math.floor(x/k); yog[i]+=kazi[y*w+x]/(k*k); govde[i]+=ic[y*w+x]/(k*k); }
+    const hale=Lazer.bulanik(yog,W,H,5), plaka=Lazer.bulanik(govde,W,H,9);
+    const renk=$("renk").value.split(",").map(Number), pay=30, taban=90;
+    const c=$("onizleme"); c.width=W+pay*2; c.height=H+pay+taban;
+    const g=c.getContext("2d"); g.fillStyle="#0f0e0e"; g.fillRect(0,0,c.width,c.height);
+    const r=g.createImageData(W,H);
+    for(let i=0;i<W*H;i++){
+      const kenar=plaka[i]>0.06&&plaka[i]<0.12?0.5:0;
+      const isik=Math.min(1.2,yog[i]*1.15+0.35*hale[i]+kenar);
+      for(let j=0;j<3;j++) r.data[i*4+j]=15+isik*renk[j]+(plaka[i]>0.06?8:0);
+      r.data[i*4+3]=255;
+    }
+    g.putImageData(r,pay,pay);
+    const y=pay+H-6;
+    g.fillStyle="#60422a"; g.beginPath(); g.roundRect(pay+W*0.06,y,W*0.88,taban-14,22); g.fill();
+    g.fillStyle=`rgb(${renk})`; g.fillRect(pay+W*0.09,y+2,W*0.82,5);
+  }
+  $("renk").onchange=()=>{ if(son) onizle(); };
+
+  function indir(veri,tur,isim){
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([veri],{type:tur})); a.download=isim; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }
+  const isim=uzanti=>`${ad}-${son.mmW}x${son.mmH}mm-${son.dpi}dpi.${uzanti}`;
+  $("bmpIndir").onclick=()=>indir(Lazer.bmp1(son.kazi,son.w,son.h,son.dpi,$("ayna").checked),"image/bmp",isim("bmp"));
+  $("svgIndir").onclick=()=>{
+    const {ic,w,h,mmW,mmH}=son, W=Math.round(mmW*4), H=Math.round(mmH*4), m=new Uint8Array(W*H);
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++) m[y*W+x]=ic[Math.floor(y*h/H)*w+Math.floor(x*w/W)];
+    const ayna=$("ayna").checked;
+    const yol=Lazer.disCizgi(m,W,H,12).filter((_,i)=>i%3===0).map(([x,y])=>`${((ayna?W-1-x:x)/4).toFixed(2)},${(y/4).toFixed(2)}`);
+    if(!yol.length){ $("mesaj").textContent="Kesilecek şekil bulunamadı."; return; }
+    indir(`<svg xmlns="http://www.w3.org/2000/svg" width="${mmW}mm" height="${mmH}mm" viewBox="0 0 ${mmW} ${mmH}"><path d="M${yol.join("L")}Z" fill="none" stroke="red" stroke-width="0.1"/></svg>`,"image/svg+xml",isim("svg"));
+  };
+
+  $("siparis").onchange=()=>{ $("ekle").hidden=!$("siparis").value; $("mesaj").textContent=""; };
+  $("ekle").onclick=async()=>{
+    $("ekle").disabled=true; $("mesaj").textContent="Gönderiliyor…";
+    try{
+      await cagir("/rest/v1/onizlemeler",{method:"POST",govde:{no:$("siparis").value,veri:$("onizleme").toDataURL("image/jpeg",.8)},prefer:"resolution=merge-duplicates,return=minimal"});
+      $("mesaj").textContent="Eklendi ✓ Müşteri sipariş linkinde görecek.";
+    }catch(e){ $("mesaj").textContent=e.kod===404?"Veritabanı henüz hazır değil (lazer-onizleme.sql çalıştırılmalı).":"Eklenemedi. Tekrar dene."; }
+    $("ekle").disabled=false;
+  };
+
+  (async function(){
+    const kapat=m=>{ $("kapali").innerHTML=m; $("kapali").hidden=false; };
+    const giris='<p><a class="btn sari tam" href="istatistik.html?donus=lazer">Giriş yap</a></p>';
+    if(!oturum()) return kapat("Bu sayfa için giriş yapın."+giris);
+    let y;
+    try{ y=await Depo.yetki(); if(!y.siparis) return kapat("Bu hesabın bu sayfayı kullanma yetkisi yok."); }
+    catch(e){ return kapat(e.kod===401?"Oturum süresi doldu."+giris:'Bağlantı kurulamadı.<p><button class="sari tam" onclick="location.reload()">Tekrar dene</button></p>'); }
+    $("uyg").hidden=false; panelMenu(y,"lazer");
+    try{
+      (await Depo.liste()).filter(s=>s.durum!=="teslim"&&s.durum!=="iptal")
+        .forEach(s=>$("siparis").add(new Option(`${s.musteri} · ${siparisNo(s)}`,s.no)));
+    }catch(e){ durum("Sipariş listesi alınamadı. Siparişsiz çalışabilirsin."); }
+  })();
+})();
+</script>
+</body>
+</html>
