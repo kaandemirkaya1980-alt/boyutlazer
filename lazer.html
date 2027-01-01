@@ -69,8 +69,9 @@
 <script src="lazer-cekirdek.js?v=4"></script>
 <script>
 (function(){
-  const MP="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-  const MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+  // arka plan silme kodu ve modeli kendi sitemizde (MediaPipe tasks-vision 0.10.14, Apache-2.0)
+  const MP=new URL("mediapipe",location.href).href;
+  const MODEL=MP+"/selfie_multiclass_256x256.tflite";
   const EN_COK=12e6; // telefon belleği
   const foto=document.createElement("canvas"), maske=document.createElement("canvas");
   const kirp=$("kirp"), kg=kirp.getContext("2d");
@@ -111,7 +112,7 @@
     durum("Arka plan siliniyor… (ilk seferde model iner, biraz sürer)");
     try{
       if(!segmenter){
-        const v=await import(MP+"/+esm");
+        const v=await import(MP+"/vision_bundle.js");
         const dosyalar=await v.FilesetResolver.forVisionTasks(MP+"/wasm");
         segmenter=await v.ImageSegmenter.createFromOptions(dosyalar,{baseOptions:{modelAssetPath:MODEL},runningMode:"IMAGE",outputConfidenceMasks:true,outputCategoryMask:false});
       }
