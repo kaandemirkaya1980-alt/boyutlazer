@@ -748,7 +748,9 @@
     $("fFiyat").value=F.mats[F.sel].p||""; fHesap();
   }
   $("fKaydet").onclick=()=>{ F.mats[F.sel].p=parseFloat($("fFiyat").value)||0; fSakla(); fMalzeme(); };
-  ["fEn","fBoy","fAdet","fFiyat"].forEach(i=>$(i).oninput=fHesap);
+  ["fEn","fBoy","fAdet"].forEach(i=>$(i).oninput=fHesap);
+  // yazılan fiyat kendiliğinden saklanır; boş ya da 0 eski fiyatı silmez
+  $("fFiyat").oninput=()=>{ const v=parseFloat($("fFiyat").value); if(v>0){ const m=F.mats[F.sel]; m.p=v; fSakla(); $("mats").children[F.sel].textContent=m.n+" · "+tl(v); } fHesap(); };
   const fOlcu=(en,boy)=>{ $("fEn").value=(Math.round(en)/10).toString(); $("fBoy").value=(Math.round(boy)/10).toString(); fHesap(); };
   fMalzeme();
 
