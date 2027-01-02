@@ -93,7 +93,7 @@
   ciz().then(async()=>{
     try{
       const v=await cagir("/rest/v1/rpc/siparis_onizleme",{method:"POST",govde:{p_no:no},giris:false});
-      if(v && /^data:image\/jpeg;base64,/.test(v)) $("icerik").insertAdjacentHTML("beforeend",`<div class="kart"><h2>Ürününüzün ışıklı önizlemesi</h2><div class="urun"><img src="${esc(v)}" alt="Işıklı önizleme" style="width:100%;height:auto"></div></div>`);
+      if(v && /^data:image\/jpeg;base64,/.test(v)) $("icerik").insertAdjacentHTML("beforeend",`<div class="kart"><h2>Ürününüzün ışıklı önizlemesi</h2><div class="urun"><img src="${esc(v)}" alt="Işıklı önizleme" style="width:100%;height:auto"></div><p>Önizleme temsilidir. Yalnız siparişiniz için saklanır, teslim ya da iptalden sonra silinir.</p></div>`);
     }catch(e){}
   });
 })();

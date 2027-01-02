@@ -102,18 +102,100 @@
     return b;
   }
 
+  // her nokta en az n piksel geniş: cam tüp tek pikseli ateşleyemiyor
+  function stuckiKalin(seviye, w, h, n) {
+    if (n <= 1) return stucki(seviye, w, h);
+    const dw = Math.ceil(w / n), top = new Float32Array(dw * h), say = new Uint8Array(dw * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * dw + Math.floor(x / n); top[i] += seviye[y * w + x]; say[i]++; }
+    for (let i = 0; i < top.length; i++) top[i] /= say[i];
+    const k = stucki(top, dw, h), c = new Uint8Array(w * h);
+    // son sütun tam n genişlikte değilse sola kaydırılır
+    for (let y = 0; y < h; y++) for (let dx = 0; dx < dw; dx++) {
+      if (!k[y * dw + dx]) continue;
+      const bas = Math.max(0, Math.min(dx * n, w - n));
+      c.fill(1, y * w + bas, y * w + bas + n);
+    }
+    return c;
+  }
+
+  // r'den dar girintileri (2r genişliğe kadar) ve delikEnCok pikselden küçük delikleri doldurur
+  function kapat(maske, w, h, r, delikEnCok) {
+    const W = w + 2 * r + 2, H = h + 2 * r + 2, o = r + 1, g = new Uint8Array(W * H);
+    for (let y = 0; y < h; y++) g.set(maske.subarray(y * w, (y + 1) * w), (y + o) * W + o);
+    const ters = buyut(g, W, H, r, Math.SQRT2).map(v => 1 - v), dis = buyut(ters, W, H, r, Math.SQRT2);
+    const c = new Uint8Array(w * h), gor = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = maske[y * w + x] || !dis[(y + o) * W + x + o] ? 1 : 0;
+    for (let i = 0; i < c.length; i++) {
+      if (c[i] || gor[i]) continue;
+      const yigin = [i], uye = []; gor[i] = 1;
+      let kenar = false;
+      while (yigin.length) {
+        const j = yigin.pop(), x = j % w, y = (j - x) / w; uye.push(j);
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) kenar = true;
+        for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w])
+          if (k >= 0 && k < c.length && !c[k] && !gor[k]) { gor[k] = 1; yigin.push(k); }
+      }
+      if (!kenar && uye.length <= delikEnCok) for (const j of uye) c[j] = 1;
+    }
+    return c;
+  }
+
+  // kesim şekli: figür + pay, ayrık parçaları birleştiren alt bant, tabana giren dil.
+  // Ölçüler piksel. Dönen maske disCizgi(maske, w, h, 0) ile çizilir.
+  function kesimMaske(maske, w, h, o) {
+    const dolu = buyut(maske, w, h, o.pay), gor = new Uint8Array(w * h), parcalar = [];
+    for (let i = 0; i < dolu.length; i++) {
+      if (!dolu[i] || gor[i]) continue;
+      const yigin = [i], uye = []; gor[i] = 1;
+      while (yigin.length) {
+        const j = yigin.pop(), x = j % w; uye.push(j);
+        for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w])
+          if (k >= 0 && k < dolu.length && dolu[k] && !gor[k]) { gor[k] = 1; yigin.push(k); }
+      }
+      parcalar.push(uye);
+    }
+    const enBuyuk = Math.max(0, ...parcalar.map(u => u.length));
+    const c = new Uint8Array(w * h), ayak = [], ayakY = o.ayak || o.bant;
+    for (const uye of parcalar) {
+      if (uye.length < enBuyuk * 0.05) continue; // leke
+      let alt = 0, x0 = w, x1 = -1;
+      for (const j of uye) { c[j] = 1; alt = Math.max(alt, Math.floor(j / w)); }
+      for (const j of uye) if (Math.floor(j / w) >= alt - ayakY) { x0 = Math.min(x0, j % w); x1 = Math.max(x1, j % w); }
+      ayak.push({ alt, x0, x1 });
+    }
+    if (!ayak.length) return { maske: c, dilUst: 0 };
+    const dip = Math.max(...ayak.map(a => a.alt)), bantAlt = Math.min(h - o.dilBoy, dip + o.bant);
+    let sol = Math.min(...ayak.map(a => a.x0)), sag = Math.max(...ayak.map(a => a.x1));
+    const dilSol = Math.max(0, Math.min(w - o.dilEn, Math.round((sol + sag + 1 - o.dilEn) / 2))), dilSag = Math.min(w, dilSol + o.dilEn);
+    const orta = Math.round((dilSol + dilSag) / 2), yari = Math.round((o.bantEn || 0) / 2);
+    sol = Math.max(0, Math.min(sol, dilSol, orta - yari)); sag = Math.min(w - 1, Math.max(sag, dilSag - 1, orta + yari - 1));
+    const kutu = (xa, xb, ya, yb) => { for (let y = Math.max(0, ya); y < yb; y++) c.fill(1, y * w + xa, y * w + xb); };
+    for (const a of ayak) kutu(a.x0, a.x1 + 1, a.alt - ayakY, bantAlt);
+    kutu(sol, sag + 1, dip - o.pay, bantAlt);
+    kutu(dilSol, dilSag, bantAlt, bantAlt + o.dilBoy);
+    return { maske: c, dilUst: bantAlt, orta };
+  }
+
   // en büyük parçanın pay kadar dışından geçen kesim çizgisi: [[x,y],...]
-  function disCizgi(maske, w, h, pay) {
+  function buyut(maske, w, h, pay, capraz = 1) { // capraz 1: kare pay, 1.414: yuvarlak
     // pay kadar büyütme: iki geçişli mesafe dönüşümü (kare pay)
     const W = w + 2, uz = new Float32Array(W * (h + 2)).fill(1e9);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (maske[y * w + x]) uz[(y + 1) * W + x + 1] = 0;
-    const bak = (i, k) => { if (uz[i + k] + 1 < uz[i]) uz[i] = uz[i + k] + 1; };
-    for (let y = 1; y <= h; y++) for (let x = 1; x <= w; x++) { const i = y * W + x; bak(i, -1); bak(i, -W); bak(i, -W - 1); bak(i, -W + 1); }
-    for (let y = h; y >= 1; y--) for (let x = w; x >= 1; x--) { const i = y * W + x; bak(i, 1); bak(i, W); bak(i, W - 1); bak(i, W + 1); }
+    const bak = (i, k, c = 1) => { if (uz[i + k] + c < uz[i]) uz[i] = uz[i + k] + c; };
+    for (let y = 1; y <= h; y++) for (let x = 1; x <= w; x++) { const i = y * W + x; bak(i, -1); bak(i, -W); bak(i, -W - 1, capraz); bak(i, -W + 1, capraz); }
+    for (let y = h; y >= 1; y--) for (let x = w; x >= 1; x--) { const i = y * W + x; bak(i, 1); bak(i, W); bak(i, W - 1, capraz); bak(i, W + 1, capraz); }
     const dolu = new Uint8Array(uz.length);
     for (let y = 1; y <= h; y++) for (let x = 1; x <= w; x++) dolu[y * W + x] = uz[y * W + x] <= pay ? 1 : 0;
+    const c = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = dolu[(y + 1) * W + x + 1];
+    return c;
+  }
+
+  function disCizgi(maske, w, h, pay) {
+    const ic = buyut(maske, w, h, pay), W = w + 2, dolu = new Uint8Array(W * (h + 2));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dolu[(y + 1) * W + x + 1] = ic[y * w + x];
     // en büyük parçayı bul
-    const gor = new Uint8Array(uz.length);
+    const gor = new Uint8Array(dolu.length);
     let en = 0, bas = -1;
     for (let i = 0; i < dolu.length; i++) {
       if (!dolu[i] || gor[i]) continue;
@@ -241,6 +323,46 @@
     return c;
   }
 
-  const L = { bulanik, tonla, stucki, bmp1, disCizgi, temizle, cizgi };
+  // kapalı yolu sadeleştirir (Ramer-Douglas-Peucker): köşeler kalır, düz kenarda ara noktalar atılır
+  function sadelestir(yol, tol) {
+    const n = yol.length;
+    if (n < 4) return yol;
+    let uzak = 0, en = -1;
+    for (let i = 1; i < n; i++) { const m = Math.hypot(yol[i][0] - yol[0][0], yol[i][1] - yol[0][1]); if (m > en) { en = m; uzak = i; } }
+    const tut = new Uint8Array(n + 1), yigin = [[0, uzak], [uzak, n]];
+    tut[0] = tut[uzak] = 1;
+    while (yigin.length) {
+      const [a, b] = yigin.pop(), p = yol[a], q = yol[b % n], dx = q[0] - p[0], dy = q[1] - p[1], boy = Math.hypot(dx, dy) || 1;
+      let m = tol, j = -1;
+      for (let i = a + 1; i < b; i++) { const u = Math.abs(dx * (yol[i][1] - p[1]) - dy * (yol[i][0] - p[0])) / boy; if (u > m) { m = u; j = i; } }
+      if (j >= 0) { tut[j] = 1; yigin.push([a, j], [j, b]); }
+    }
+    return yol.filter((_, i) => tut[i]);
+  }
+
+  // 2r'den ince kalan yerler (kırılabilir): 1 = ince. Küçük köşe artıkları sayılmaz
+  function ince(maske, w, h, r) {
+    const W = w + 2 * r + 2, H = h + 2 * r + 2, o = r + 1, ters = new Uint8Array(W * H).fill(1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ters[(y + o) * W + x + o] = maske[y * w + x] ? 0 : 1;
+    const asinmis = buyut(ters, W, H, r).map(v => 1 - v), acik = buyut(asinmis, W, H, r), c = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = maske[y * w + x] && !acik[(y + o) * W + x + o] ? 1 : 0;
+    return temizle(c, w, h, r * r);
+  }
+
+  // parçaları plakaya raf raf dizer (ölçüler mm). yer[i] = [x,y] ya da sığmadıysa null
+  function dizPlaka(parcalar, pW, pH, ara) {
+    const sira = parcalar.map((_, i) => i).sort((a, b) => parcalar[b].h - parcalar[a].h), yer = parcalar.map(() => null), raflar = [];
+    let dip = 0, en = 0, boy = 0;
+    for (const i of sira) {
+      const { w, h } = parcalar[i];
+      if (w > pW) continue;
+      let raf = raflar.find(r => r.x + w <= pW && h <= r.h);
+      if (!raf) { if (dip + h > pH) continue; raf = { x: 0, y: dip, h }; raflar.push(raf); dip += h + ara; }
+      yer[i] = [raf.x, raf.y]; en = Math.max(en, raf.x + w); boy = Math.max(boy, raf.y + h); raf.x += w + ara;
+    }
+    return { yer, w: en, h: boy };
+  }
+
+  const L = { sadelestir, ince, dizPlaka, bulanik, tonla, stucki, stuckiKalin, kapat, kesimMaske, bmp1, disCizgi, temizle, cizgi };
   if (typeof module !== "undefined") module.exports = L; else kok.Lazer = L;
 })(typeof self !== "undefined" ? self : this);
