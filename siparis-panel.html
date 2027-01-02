@@ -252,9 +252,9 @@
     const b=e.target.closest("[data-durum]"); if(!b) return;
     if("sor" in b.dataset && b.textContent!=="Emin misin?"){ b.textContent="Emin misin?"; return; }
     b.disabled=true;
-    try{ if(!await Depo.guncelle(b.dataset.no,{durum:b.dataset.durum},b.dataset.eski)) alert("Sipariş bu arada değişti. Liste yenilendi."); }catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
+    let oldu; try{ oldu=await Depo.guncelle(b.dataset.no,{durum:b.dataset.durum},b.dataset.eski); if(!oldu) alert("Sipariş bu arada değişti. Liste yenilendi."); }catch(x){ b.disabled=false; b.textContent="Olmadı, tekrar dene"; return; }
     // teslim ya da iptalde müşteri önizlemesi silinir
-    if(["teslim","iptal"].includes(b.dataset.durum)) cagir("/rest/v1/onizlemeler?no=eq."+encodeURIComponent(b.dataset.no),{method:"DELETE"}).catch(()=>{});
+    if(oldu && ["teslim","iptal"].includes(b.dataset.durum)) cagir("/rest/v1/onizlemeler?no=eq."+encodeURIComponent(b.dataset.no),{method:"DELETE"}).catch(()=>{});
     ciz();
   };
   function sekme(yeni){ $("yeni").hidden=!yeni; $("liste").hidden=yeni; $("sYeni").classList.toggle("sec",yeni); $("sListe").classList.toggle("sec",!yeni); if(!yeni) ciz(); }
