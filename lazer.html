@@ -47,9 +47,9 @@
     #sol{grid-column:1;display:flex;flex-direction:column;gap:12px}
     #sol > .kart:nth-child(2){flex:1;min-height:0;display:flex;flex-direction:column} #sol .sekil{flex:1;min-height:0} #sol .izgara{height:100%;max-height:none;min-height:0}
     #sol input,#sol select{padding:7px 10px} #sol label{margin:4px 0 2px} #sol p{margin:4px 0 0;font-size:.8rem}
-    #sag{grid-column:3;display:flex;flex-direction:column;gap:12px}
+    #sag{grid-column:3;align-self:stretch;display:flex;flex-direction:column;gap:12px}
     #sag input{padding:7px 8px} #sag label{margin:6px 0 2px} #sag h2{margin:0 0 8px;font-size:1.05rem} #sag button{padding:8px;font-size:.85rem}
-    #indir{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start} #indir > *{margin:0;grid-column:span 1} #indir > #bmpIndir,#indir > #ekle,#indir > #mesaj{grid-column:1 / -1} #indir > [hidden]{display:none}
+    #indir{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;grid-auto-rows:1fr} #indir > *{margin:0;grid-column:span 1} #indir > #mesaj:empty{display:none} #indir > #bmpIndir,#indir > #ekle,#indir > #mesaj{grid-column:1 / -1} #indir > [hidden]{display:none}
     #uyg:has(#sonuc[hidden]) #indir{display:none}
     #sonuc{grid-column:2;display:flex;flex-direction:column;overflow:hidden}
     #sonuc[hidden]{display:none}
